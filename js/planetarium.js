@@ -535,10 +535,23 @@
     function openPlanetarium() {
         if (!app || !screen) return;
 
+        const unlocked = ns.state?.unlocked;
+
+        const canEnter =
+            typeof unlocked === "boolean"
+                ? unlocked
+                : Array.isArray(unlocked)
+                    ? unlocked.includes("chest")
+                    : Boolean(unlocked?.chest);
+
+        if (!canEnter) return;
+
         app.classList.add("hidden-view");
         screen.classList.add("active");
 
-        requestAnimationFrame(resizeCanvas);
+        requestAnimationFrame(() => {
+            resizeCanvas();
+        });
 
         if (animationFrame) {
             cancelAnimationFrame(animationFrame);

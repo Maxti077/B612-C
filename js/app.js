@@ -18,6 +18,7 @@
     const chestButton = document.getElementById("btn-chest");
     const foxDialogue = document.getElementById("fox-dialogue");
     const chestLabel = document.getElementById("chest-label");
+    const app = document.getElementById("app");
 
     const questNodes = document.querySelectorAll(".quest-node");
 
@@ -226,35 +227,30 @@
         renderSlots();
         renderChest();
 
-        if (isChestUnlocked()) {
-            setFoxDialogue(
-                "Hai trovato tutti i frammenti. " +
-                "La tua ultima sorpresa ti aspetta..."
+        const planetariumUnlocked = isChestUnlocked();
+
+        // Cambia la schermata principale dopo l'apertura dello scrigno
+        if (app) {
+            app.classList.toggle(
+                "planetarium-unlocked",
+                planetariumUnlocked
             );
-            return;
         }
 
-        if (allQuestsCompleted()) {
-            setFoxDialogue(
-                "Hai raccolto tutti i frammenti! " +
-                "Ora prova ad aprire lo scrigno."
-            );
-            return;
-        }
-
-        const completed = CONFIG.codes.filter((_, index) =>
-            isQuestCompleted(index)
-        ).length;
-
-        if (completed === 0) {
-            setFoxDialogue(
-                "Ci sono ancora tanti ricordi da scoprire. " +
-                "Ti aiuterò a ritrovarli."
-            );
+        if (planetariumUnlocked) {
+            setFoxDialogue("Il firmamento dei vostri ricordi ti aspetta...");
+        } else if (allQuestsCompleted()) {
+            setFoxDialogue("Hai raccolto tutti i frammenti! Ora prova ad aprire lo scrigno.");
         } else {
-            setFoxDialogue(
-                `Hai recuperato ${completed} frammenti su 3. Continua così!`
-            );
+            const completed = CONFIG.codes.filter((_, index) =>
+                isQuestCompleted(index)
+            ).length;
+
+            if (completed === 0) {
+                setFoxDialogue("Ci sono ancora tanti ricordi da scoprire. Ti aiuterò a ritrovarli.");
+            } else {
+                setFoxDialogue(`Hai recuperato ${completed} frammenti su 3. Continua così!`);
+            }
         }
     };
 

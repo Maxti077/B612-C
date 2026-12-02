@@ -1170,6 +1170,62 @@
                 font-size: 1.4rem;
             }
         }
+
+        /* Schermata dopo l'apertura dello scrigno */
+
+        .planetarium-entry {
+            display: none;
+        }
+
+        #app.planetarium-unlocked .top-hud,
+        #app.planetarium-unlocked .asteroid-wrap,
+        #app.planetarium-unlocked .bottom-hud {
+            display: none !important;
+        }
+
+        #app.planetarium-unlocked .hub-stage {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #app.planetarium-unlocked .planetarium-entry {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+
+            padding: 20px 30px;
+            min-height: 64px;
+
+            font-family: var(--font-serif);
+            font-size: 1rem;
+            letter-spacing: 0.04em;
+
+            color: #0b1021;
+            background: linear-gradient(135deg, #ffe5a6, #d49b35);
+            border: 1px solid #fff0bc;
+            border-radius: 18px;
+
+            box-shadow:
+                0 0 25px rgba(243, 198, 105, 0.35),
+                0 0 70px rgba(243, 198, 105, 0.15);
+
+            animation: planetariumAppear 1s ease both;
+        }
+
+        @keyframes planetariumAppear {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
     </style>
 </head>
 
@@ -1188,16 +1244,6 @@
                 <h1>ASTEROIDE B-612</h1>
             </div>
             <div class="hud-actions">
-                <button class="icon-btn" id="btn-archive">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="6" cy="18" r="2.5" />
-                        <circle cx="12" cy="6" r="2.5" />
-                        <circle cx="19" cy="14" r="2.5" />
-                        <line x1="7.5" y1="16" x2="10.8" y2="8.2" />
-                        <line x1="13.8" y1="7.8" x2="17.5" y2="12.2" />
-                    </svg>
-                    Le Nostre Stelle
-                </button>
                 <button class="icon-btn" id="btn-audio" aria-label="Audio">
                     <svg id="audio-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1347,6 +1393,15 @@
                     <span class="node-label" id="chest-label">Scrigno (0/3)</span>
                 </button>
             </div>
+            <button class="icon-btn planetarium-entry" id="btn-archive">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path d="M12 3v3 M21 12h-3 M12 21v-3 M3 12h3"></path>
+                </svg>
+                Entra nel Planetario
+            </button>
         </section>
 
         <footer class="bottom-hud">
