@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>Asteroide B-612 — Un Viaggio di Natale</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --sky-top: #070b19;
+            --sky-mid: #111a36;
+            --sky-bottom: #1d284d;
+            --gold: #f3c669;
+            --gold-dim: rgba(243, 198, 105, 0.35);
+            --gold-glow: rgba(243, 198, 105, 0.6);
+            --panel-bg: rgba(13, 19, 38, 0.82);
+            --text-main: #f5f2eb;
+            --text-muted: #b4bdd4;
+            --rose: #ff5e7e;
+            --font-serif: 'Cinzel', serif;
+            --font-sans: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            background: var(--sky-top);
+            color: var(--text-main);
+            font-family: var(--font-sans);
+        }
+
+        #sky-layer {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 55%, var(--sky-bottom) 100%);
+            transition: background 1.2s ease;
+            z-index: 0;
+        }
+
+        #starfield {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Contenitore principale mobile-first */
+        #app {
+            position: relative;
+            z-index: 2;
+            max-width: 480px;
+            height: 100dvh;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: env(safe-area-inset-top, 14px) 16px env(safe-area-inset-bottom, 16px);
+        }
+
+        /* TOP HUD */
+        .top-hud {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 8px;
+            gap: 8px;
+        }
+
+        .event-badge {
+            background: var(--panel-bg);
+            border: 1px solid var(--gold-dim);
+            border-radius: 999px;
+            padding: 6px 14px;
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .event-badge h1 {
+            margin: 0;
+            font-family: var(--font-serif);
+            font-size: 0.9rem;
+            letter-spacing: 0.06em;
+            color: var(--gold);
+        }
+
+        .hud-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            background: var(--panel-bg);
+            border: 1px solid var(--gold-dim);
+            color: var(--gold);
+            border-radius: 999px;
+            height: 38px;
+            padding: 0 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            transition: transform 0.15s ease, border-color 0.2s;
+        }
+
+        .icon-btn:active {
+            transform: scale(0.94);
+        }
+
+        /* SCENA CENTRALE ASTEROIDE */
+        .hub-stage {
+            position: relative;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .asteroid-wrap {
+            position: relative;
+            width: min(76vw, 310px);
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .asteroid-svg {
+            width: 100%;
+            height: 100%;
+            animation: slowFloat 6s ease-in-out infinite;
+            filter: drop-shadow(0 0 28px rgba(243, 198, 105, 0.18));
+        }
+
+        @keyframes slowFloat {
+
+            0%,
+            100% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-8px);
+            }
+        }
+
+        /* NODI MISSIONE INTORNO ALL'ASTEROIDE */
+        .quest-node {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            background: none;
+            border: none;
+            color: var(--text-main);
+            cursor: pointer;
+            z-index: 4;
+            transition: transform 0.2s ease;
+        }
+
+        .quest-node:active {
+            transform: scale(0.92);
+        }
+
+        .node-orb {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #2b3a67, #11182e);
+            border: 2px solid var(--gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 18px var(--gold-glow);
+            animation: pulseOrb 2.4s infinite;
+            font-size: 1.25rem;
+        }
+
+        .quest-node.done .node-orb {
+            background: radial-gradient(circle at 30% 30%, #f3c669, #b58328);
+            color: #0b1021;
+            animation: none;
+            box-shadow: 0 0 12px rgba(243, 198, 105, 0.4);
+        }
+
+        @keyframes pulseOrb {
+
+            0%,
+            100% {
+                box-shadow: 0 0 12px var(--gold-dim);
+                transform: scale(1);
+            }
+
+            50% {
+                box-shadow: 0 0 24px var(--gold-glow);
+                transform: scale(1.06);
+            }
+        }
+
+        .node-label {
+            font-size: 0.72rem;
+            font-weight: 600;
+            background: rgba(7, 11, 25, 0.85);
+            border: 1px solid var(--gold-dim);
+            padding: 2px 8px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .node-1 {
+            top: 4%;
+            left: 4%;
+        }
+
+        .node-2 {
+            top: 8%;
+            right: 2%;
+        }
+
+        .node-3 {
+            bottom: 6%;
+            left: 8%;
+        }
+
+        /* SCRIGNO CENTRALE */
+        .chest-btn {
+            position: absolute;
+            bottom: 6%;
+            right: 4%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            background: none;
+            border: none;
+            color: var(--text-main);
+            cursor: pointer;
+            z-index: 4;
+        }
+
+        .chest-orb {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            transform: rotate(45deg);
+            background: rgba(20, 26, 48, 0.9);
+            border: 2px solid rgba(255, 255, 255, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .chest-orb span {
+            transform: rotate(-45deg);
+            font-size: 1.35rem;
+        }
+
+        .chest-btn.ready .chest-orb {
+            border-color: var(--gold);
+            background: radial-gradient(circle, #f3c669 0%, #9e6b18 100%);
+            box-shadow: 0 0 28px var(--gold);
+            animation: pulseOrb 1.8s infinite;
+        }
+
+        /* BOTTOM BAR: INVENTARIO + DIALOGO VOLPE */
+        .bottom-hud {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .inventory-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--panel-bg);
+            border: 1px solid var(--gold-dim);
+            border-radius: 14px;
+            padding: 8px 12px;
+            backdrop-filter: blur(10px);
+        }
+
+        .inv-title {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .slots {
+            display: flex;
+            gap: 8px;
+        }
+
+        .slot {
+            min-width: 58px;
+            height: 30px;
+            border-radius: 8px;
+            border: 1px dashed var(--gold-dim);
+            background: rgba(0, 0, 0, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-serif);
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            padding: 0 8px;
+        }
+
+        .slot.filled {
+            border-style: solid;
+            border-color: var(--gold);
+            background: rgba(243, 198, 105, 0.16);
+            color: var(--gold);
+            box-shadow: inset 0 0 8px rgba(243, 198, 105, 0.2);
+        }
+
+        .dialogue-box {
+            background: var(--panel-bg);
+            border: 1px solid var(--gold-dim);
+            border-radius: 18px;
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+        }
+
+        .fox-avatar {
+            width: 52px;
+            height: 52px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #2a3559, #10162b);
+            border: 1.5px solid var(--gold);
+            padding: 4px;
+        }
+
+        .dialogue-content {
+            flex: 1;
+        }
+
+        .speaker-name {
+            font-family: var(--font-serif);
+            font-size: 0.78rem;
+            color: var(--gold);
+            font-weight: 700;
+            margin-bottom: 3px;
+        }
+
+        .dialogue-text {
+            font-size: 0.85rem;
+            line-height: 1.38;
+            color: var(--text-main);
+            margin: 0;
+        }
+
+        /* MODALI MINIGIOCHI & ARCHIVIO */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 20;
+            background: rgba(6, 9, 20, 0.88);
+            backdrop-filter: blur(12px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 440px;
+            max-height: 90dvh;
+            overflow-y: auto;
+            background: linear-gradient(180deg, #131b36 0%, #0b1022 100%);
+            border: 1px solid var(--gold);
+            border-radius: 22px;
+            padding: 20px;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.75);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            position: relative;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--gold-dim);
+            padding-bottom: 10px;
+        }
+
+        .modal-title {
+            margin: 0;
+            font-family: var(--font-serif);
+            font-size: 1.05rem;
+            color: var(--gold);
+        }
+
+        .close-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--gold-dim);
+            color: var(--text-main);
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #f3c669 0%, #d49b35 100%);
+            color: #0b1021;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-family: var(--font-sans);
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.15s;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.97);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.07);
+            color: var(--text-main);
+            border: 1px solid var(--gold-dim);
+            border-radius: 12px;
+            padding: 10px 14px;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+
+        /* STILI SPECIFICI MINIGIOCHI */
+        #sheep-canvas {
+            width: 100%;
+            height: 220px;
+            background: #faf6ee;
+            border-radius: 14px;
+            border: 2px solid var(--gold);
+            touch-action: none;
+            cursor: crosshair;
+        }
+
+        .sunset-scene {
+            width: 100%;
+            height: 210px;
+            border-radius: 16px;
+            overflow: hidden;
+            position: relative;
+            border: 1px solid var(--gold-dim);
+            transition: background 0.9s ease;
+        }
+
+        .constellation-svg {
+            width: 100%;
+            height: 260px;
+            background: radial-gradient(circle at center, #131e40 0%, #070b17 100%);
+            border-radius: 16px;
+            border: 1px solid var(--gold-dim);
+            touch-action: none;
+        }
+
+        /* ARCHIVIO STELLARE */
+        .star-timeline {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .star-entry {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--gold-dim);
+            border-radius: 14px;
+            padding: 12px;
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .star-icon {
+            color: var(--gold);
+            font-size: 1.2rem;
+            line-height: 1;
+            margin-top: 2px;
+        }
+
+        .star-date {
+            font-size: 0.72rem;
+            color: var(--gold);
+            font-weight: 700;
+            letter-spacing: 0.04em;
+        }
+
+        .star-title {
+            font-size: 0.92rem;
+            font-weight: 600;
+            margin: 2px 0 4px;
+        }
+
+        .star-desc {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            margin: 0;
+            line-height: 1.35;
+        }
+
+        /* INPUT CODICI FINALI */
+        .code-inputs {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin: 8px 0;
+        }
+
+        .code-input {
+            width: 32%;
+            text-align: center;
+            text-transform: uppercase;
+            font-family: var(--font-serif);
+            font-size: 1rem;
+            font-weight: 700;
+            padding: 12px 6px;
+            border-radius: 12px;
+            border: 1.5px solid var(--gold);
+            background: rgba(0, 0, 0, 0.35);
+            color: var(--gold);
+        }
+
+        .letter-paper {
+            background: #fbf7ef;
+            color: #241e18;
+            border-radius: 16px;
+            padding: 20px;
+            border: 2px solid var(--gold);
+            line-height: 1.55;
+            font-size: 0.92rem;
+        }
+
+        .letter-paper h3 {
+            font-family: var(--font-serif);
+            color: #8a5a10;
+            margin-top: 0;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="sky-layer"></div>
+    <canvas id="starfield"></canvas>
+
+    <main id="app">
+        <!-- TOP BAR -->
+        <header class="top-hud">
+            <div class="event-badge" id="title-badge">
+                <span>✦</span>
+                <h1>ASTEROIDE B-612</h1>
+            </div>
+            <div class="hud-actions">
+                <button class="icon-btn" id="btn-archive" title="Archivio Stellare">
+                    <span>✧</span> Le Nostre Stelle
+                </button>
+                <button class="icon-btn" id="btn-audio" title="Audio">🔇</button>
+            </div>
+        </header>
+
+        <!-- SCENA CENTRALE -->
+        <section class="hub-stage">
+            <div class="asteroid-wrap">
+                <!-- SVG ASTEROIDE B-612 CON ROSA SOTTO CAMPANA E VULCANI -->
+                <svg class="asteroid-svg" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <radialGradient id="planetGrad" cx="38%" cy="35%" r="65%">
+                            <stop offset="0%" stop-color="#e3c598" />
+                            <stop offset="55%" stop-color="#b58d5c" />
+                            <stop offset="100%" stop-color="#694b2c" />
+                        </radialGradient>
+                        <radialGradient id="roseGlow" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="rgba(255, 94, 126, 0.55)" />
+                            <stop offset="100%" stop-color="rgba(255, 94, 126, 0)" />
+                        </radialGradient>
+                        <linearGradient id="glassDome" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="rgba(255,255,255,0.45)" />
+                            <stop offset="50%" stop-color="rgba(255,255,255,0.08)" />
+                            <stop offset="100%" stop-color="rgba(255,255,255,0.3)" />
+                        </linearGradient>
+                    </defs>
+
+                    <!-- Orbita sottile decorativa -->
+                    <circle cx="200" cy="215" r="158" fill="none" stroke="rgba(243,198,105,0.22)" stroke-width="1.2"
+                        stroke-dasharray="4 6" />
+
+                    <!-- Vulcani piccoli -->
+                    <path d="M 118 148 L 130 124 L 144 143 Z" fill="#7c5834" />
+                    <ellipse cx="131" cy="124" rx="4" ry="1.5" fill="#3a2716" />
+                    <path d="M 258 145 L 272 122 L 284 150 Z" fill="#7c5834" />
+                    <ellipse cx="272" cy="122" rx="4" ry="1.5" fill="#3a2716" />
+
+                    <!-- Corpo Pianeta -->
+                    <circle cx="200" cy="222" r="102" fill="url(#planetGrad)" />
+
+                    <!-- Crateri -->
+                    <ellipse cx="165" cy="200" rx="16" ry="10" fill="rgba(74, 50, 26, 0.28)"
+                        transform="rotate(-15 165 200)" />
+                    <ellipse cx="235" cy="245" rx="20" ry="12" fill="rgba(74, 50, 26, 0.25)"
+                        transform="rotate(12 235 245)" />
+                    <ellipse cx="182" cy="272" rx="12" ry="7" fill="rgba(74, 50, 26, 0.22)" />
+                    <circle cx="242" cy="188" r="7" fill="rgba(74, 50, 26, 0.25)" />
+
+                    <!-- Bagliore Rosa -->
+                    <circle cx="200" cy="95" r="42" fill="url(#roseGlow)" />
+
+                    <!-- Stelo e Rosa -->
+                    <path d="M 200 120 Q 197 104 200 92" stroke="#4ea864" stroke-width="2.6" fill="none"
+                        stroke-linecap="round" />
+                    <path d="M 200 108 Q 190 104 193 99 Q 198 101 200 108" fill="#4ea864" />
+                    <path d="M 200 103 Q 210 99 207 94 Q 202 96 200 103" fill="#4ea864" />
+                    <circle cx="200" cy="89" r="7.5" fill="#ff476e" />
+                    <path d="M 195 88 Q 200 81 205 88 Q 200 94 195 88" fill="#ff859d" />
+
+                    <!-- Campana di vetro sopra la rosa -->
+                    <path d="M 178 121 L 178 90 A 22 22 0 0 1 222 90 L 222 121 Z" fill="url(#glassDome)"
+                        stroke="rgba(255,255,255,0.6)" stroke-width="1.3" />
+                    <circle cx="200" cy="65" r="3" fill="rgba(255,255,255,0.75)" />
+                    <rect x="174" y="120" width="52" height="4" rx="2" fill="#8c6239" />
+                </svg>
+
+                <!-- NODO 1: PECORA -->
+                <button class="quest-node node-1" data-quest="0">
+                    <div class="node-orb">🐑</div>
+                    <span class="node-label">I. Il Deserto</span>
+                </button>
+
+                <!-- NODO 2: TRAMONTI -->
+                <button class="quest-node node-2" data-quest="1">
+                    <div class="node-orb">🌅</div>
+                    <span class="node-label">II. I Tramonti</span>
+                </button>
+
+                <!-- NODO 3: COSTELLAZIONE -->
+                <button class="quest-node node-3" data-quest="2">
+                    <div class="node-orb">✨</div>
+                    <span class="node-label">III. Le Stelle</span>
+                </button>
+
+                <!-- SCRIGNO FINALE -->
+                <button class="chest-btn" id="btn-chest">
+                    <div class="chest-orb"><span>🎁</span></div>
+                    <span class="node-label" id="chest-label">Scrigno (0/3)</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- BOTTOM HUD: INVENTARIO + DIALOGO -->
+        <footer class="bottom-hud">
+            <div class="inventory-bar">
+                <span class="inv-title">Frammenti</span>
+                <div class="slots">
+                    <div class="slot" id="slot-0">?</div>
+                    <div class="slot" id="slot-1">?</div>
+                    <div class="slot" id="slot-2">?</div>
+                </div>
+            </div>
+
+            <div class="dialogue-box">
+                <!-- Avatar Volpe SVG -->
+                <svg class="fox-avatar" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <polygon points="22,42 30,12 46,34" fill="#e87a3e" />
+                    <polygon points="78,42 70,12 54,34" fill="#e87a3e" />
+                    <polygon points="27,38 31,20 41,34" fill="#ffd6ba" />
+                    <polygon points="73,38 69,20 59,34" fill="#ffd6ba" />
+                    <path d="M 20 45 Q 50 26 80 45 L 72 72 Q 50 86 28 72 Z" fill="#f28c4b" />
+                    <path d="M 20 45 Q 36 58 50 82 Q 32 78 28 72 Z" fill="#fff7ed" />
+                    <path d="M 80 45 Q 64 58 50 82 Q 68 78 72 72 Z" fill="#fff7ed" />
+                    <circle cx="38" cy="54" r="3.5" fill="#1b1b24" />
+                    <circle cx="62" cy="54" r="3.5" fill="#1b1b24" />
+                    <circle cx="50" cy="76" r="4.5" fill="#1b1b24" />
+                </svg>
+                <div class="dialogue-content">
+                    <div class="speaker-name">La Volpe</div>
+                    <p class="dialogue-text" id="fox-dialogue">
+                        Benvenuta sull'Asteroide B-612. Esplora i tre luoghi luminosi per raccogliere i frammenti del
+                        codice segreto!
+                    </p>
+                </div>
+            </div>
+        </footer>
+    </main>
+
+    <!-- MODALE DINAMICO -->
+    <div class="modal-overlay" id="modal-overlay">
+        <div class="modal-card" id="modal-card"></div>
+    </div>
+
+    <script>
+        /* =====================================================================
+           1. CONFIGURAZIONE & TESTI PERSONALIZZABILI (MODIFICA QUI!)
+           ===================================================================== */
+        const CONFIG = {
+            // I 3 codici sbloccati dai minigiochi (puoi cambiarli con date o parole vostre)
+            codes: ["ROSA", "B612", "2512"],
+
+            // Frasi del minigioco 2 (I Tramonti): mix tra libro e "buoni" regalo
+            sunsets: [
+                {
+                    sky: ["#1e3c72", "#2a5298", "#f3904f"],
+                    quote: "«Un giorno ho visto il sole tramontare quarantatré volte...»"
+                },
+                {
+                    sky: ["#2c1654", "#8e3563", "#ff7e5f"],
+                    quote: "«Sai, quando si è molto tristi si amano i tramonti.»"
+                },
+                {
+                    sky: ["#1a103c", "#5c255c", "#d95b43"],
+                    quote: "✦ Piccolo Buono #1: Vale per una cioccolata calda (o caffè) offerta da me, ovunque vuoi."
+                },
+                {
+                    sky: ["#0f0c29", "#302b63", "#6a3093"],
+                    quote: "«L'essenziale è invisibile agli occhi.»"
+                },
+                {
+                    sky: ["#070b19", "#111a36", "#1d284d"],
+                    quote: "✦ Piccolo Buono #2: Vale per una serata film/serie scelta interamente da te. Hai sbloccato il secondo frammento!"
+                }
+            ],
+
+            // ARCHIVIO STELLARE: aggiungi qui nuove stelle nel tempo!
+            starsArchive: [
+                {
+                    date: "OTTOBRE 2026",
+                    title: "Il primo incontro",
+                    desc: "Il giorno in cui le nostre orbite si sono incrociate per la prima volta."
+                },
+                {
+                    date: "NOVEMBRE 2026",
+                    title: "L'inizio del nostro viaggio",
+                    desc: "Quando abbiamo deciso di iniziare a camminare insieme."
+                },
+                {
+                    date: "25 DICEMBRE 2026",
+                    title: "Il nostro primo Natale",
+                    desc: "Un piccolo pensiero per ricordarti che ogni giorno passato insieme rende la mia rosa unica."
+                }
+            ],
+
+            // LETTERA FINALE SBLOCCATA DALLO SCRIGNO
+            finalLetter: {
+                title: "Buon Natale, piccolo principe ✨",
+                paragraphs: [
+                    "«È il tempo che hai perduto per la tua rosa che ha fatto la tua rosa così importante.»",
+                    "Stiamo insieme da poco, ma ogni momento passato con te ha già reso queste settimane speciali. Volevo farti un regalo che non fosse solo un oggetto, ma un piccolo mondo costruito apposta per te.",
+                    "Ora puoi aprire il pacchetto fisico: dentro troverai qualcosa da portare sempre al polso, proprio come ricordo di questo viaggio."
+                ],
+                signature: "Con affetto, il tuo Aviatore"
+            }
+        };
+
+        /* =====================================================================
+           2. STATO & AUDIO SINTETIZZATO (ZERO FILE ESTERNI)
+           ===================================================================== */
+        const STORAGE_KEY = "b612_xmas_state_v1";
+        let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+            fragments: [null, null, null],
+            unlocked: false
+        };
+
+        function saveState() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            renderHub();
+        }
+
+        let audioEnabled = false;
+        let audioCtx = null;
+
+        function playChime(freq = 523.25, duration = 0.35) {
+            if (!audioEnabled) return;
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        document.getElementById("btn-audio").addEventListener("click", (e) => {
+            audioEnabled = !audioEnabled;
+            e.currentTarget.textContent = audioEnabled ? "🔊" : "🔇";
+            if (audioEnabled) playChime(659.25, 0.3);
+        });
+
+        /* =====================================================================
+           3. SFONDO STELLATO ANIMATO (CANVAS)
+           ===================================================================== */
+        const bgCanvas = document.getElementById("starfield");
+        const bgCtx = bgCanvas.getContext("2d");
+        let stars = [];
+
+        function initStars() {
+            bgCanvas.width = window.innerWidth;
+            bgCanvas.height = window.innerHeight;
+            stars = Array.from({ length: 85 }, () => ({
+                x: Math.random() * bgCanvas.width,
+                y: Math.random() * bgCanvas.height,
+                r: Math.random() * 1.6 + 0.4,
+                alpha: Math.random(),
+                speed: Math.random() * 0.015 + 0.005
+            }));
+        }
+
+        function animateStars() {
+            bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+            stars.forEach(s => {
+                s.alpha += s.speed;
+                const opacity = 0.25 + Math.abs(Math.sin(s.alpha)) * 0.75;
+                bgCtx.beginPath();
+                bgCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                bgCtx.fillStyle = `rgba(255, 248, 231, ${opacity})`;
+                bgCtx.fill();
+            });
+            requestAnimationFrame(animateStars);
+        }
+
+        window.addEventListener("resize", initStars);
+        initStars();
+        animateStars();
+
+        /* =====================================================================
+           4. GESTIONE HUB & MODALI
+           ===================================================================== */
+        const modalOverlay = document.getElementById("modal-overlay");
+        const modalCard = document.getElementById("modal-card");
+
+        function openModal(html) {
+            modalCard.innerHTML = html;
+            modalOverlay.classList.add("open");
+        }
+
+        function closeModal() {
+            modalOverlay.classList.remove("open");
+            // Ripristina cielo notturno
+            document.documentElement.style.setProperty("--sky-top", "#070b19");
+            document.documentElement.style.setProperty("--sky-mid", "#111a36");
+            document.documentElement.style.setProperty("--sky-bottom", "#1d284d");
+        }
+
+        modalOverlay.addEventListener("click", (e) => {
+            if (e.target === modalOverlay) closeModal();
+        });
+
+        function renderHub() {
+            const count = state.fragments.filter(Boolean).length;
+
+            // Aggiorna nodi
+            document.querySelectorAll(".quest-node").forEach((btn, idx) => {
+                btn.classList.toggle("done", Boolean(state.fragments[idx]));
+            });
+
+            // Aggiorna inventario
+            state.fragments.forEach((code, idx) => {
+                const slot = document.getElementById(`slot-${idx}`);
+                if (code) {
+                    slot.textContent = code;
+                    slot.classList.add("filled");
+                } else {
+                    slot.textContent = "?";
+                    slot.classList.remove("filled");
+                }
+            });
+
+            // Aggiorna scrigno
+            const chestBtn = document.getElementById("btn-chest");
+            const chestLabel = document.getElementById("chest-label");
+            chestLabel.textContent = state.unlocked ? "Aperto ✨" : `Scrigno (${count}/3)`;
+            chestBtn.classList.toggle("ready", count === 3);
+
+            // Aggiorna dialogo Volpe
+            const foxText = document.getElementById("fox-dialogue");
+            if (state.unlocked) {
+                foxText.textContent = "Hai sbloccato il segreto dell'asteroide! Puoi rileggere la lettera dallo Scrigno o esplorare Le Nostre Stelle.";
+            } else if (count === 3) {
+                foxText.textContent = "Hai tutti e tre i frammenti! Tocca lo Scrigno luminoso per inserire i codici e aprire il tuo regalo.";
+            } else if (count > 0) {
+                foxText.textContent = `Ottimo lavoro! Hai già ${count} frammenti su 3. Continua ad esplorare gli altri punti sull'asteroide.`;
+            }
+        }
+
+        function unlockFragment(index) {
+            if (!state.fragments[index]) {
+                state.fragments[index] = CONFIG.codes[index];
+                playChime(783.99, 0.5);
+                saveState();
+            }
+        }
+
+        /* =====================================================================
+           5. MINIGIOCO I: DISEGNAMI UNA PECORA
+           ===================================================================== */
+        function openSheepGame() {
+            let attempts = 0;
+            const replies = [
+                "«No! Questa è già molto malata. Fanne un'altra!»",
+                "«Vedi bene... questa non è una pecora, è un ariete! Ha le corna.»",
+                "«Ecco la cassetta. La pecora che vuoi è là dentro!»"
+            ];
+
+            openModal(`
+        <div class="modal-header">
+          <h2 class="modal-title">I. Il Deserto</h2>
+          <button class="close-btn" onclick="closeModal()">✕</button>
+        </div>
+        <p id="sheep-prompt" style="margin:0; font-size:0.88rem; color:var(--text-muted);">
+          «Per favore... disegnami una pecora!»
+        </p>
+        <div id="sheep-stage">
+          <canvas id="sheep-canvas"></canvas>
+        </div>
+        <div id="sheep-controls" style="display:flex; gap:8px;">
+          <button class="btn-secondary" id="sheep-clear">Cancella</button>
+          <button class="btn-primary" id="sheep-submit">Consegna disegno</button>
+        </div>
+      `);
+
+            const canvas = document.getElementById("sheep-canvas");
+            const ctx = canvas.getContext("2d");
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+            ctx.strokeStyle = "#2b2520";
+            ctx.lineWidth = 3;
+            ctx.lineCap = "round";
+
+            let drawing = false;
+            const getPos = (e) => {
+                const rect = canvas.getBoundingClientRect();
+                return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+            };
+
+            canvas.addEventListener("pointerdown", (e) => {
+                drawing = true;
+                const p = getPos(e);
+                ctx.beginPath();
+                ctx.moveTo(p.x, p.y);
+            });
+            canvas.addEventListener("pointermove", (e) => {
+                if (!drawing) return;
+                const p = getPos(e);
+                ctx.lineTo(p.x, p.y);
+                ctx.stroke();
+            });
+            window.addEventListener("pointerup", () => { drawing = false; });
+
+            document.getElementById("sheep-clear").onclick = () => {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            };
+
+            document.getElementById("sheep-submit").onclick = () => {
+                playChime(440 + attempts * 110, 0.25);
+                const promptEl = document.getElementById("sheep-prompt");
+                promptEl.textContent = replies[attempts];
+                promptEl.style.color = "var(--gold)";
+
+                if (attempts < 2) {
+                    attempts++;
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                } else {
+                    // Mostra la cassetta con i 3 buchi
+                    document.getElementById("sheep-stage").innerHTML = `
+            <div id="box-tap" style="background:#1a223f; border:1px solid var(--gold); border-radius:14px; padding:18px; text-align:center; cursor:pointer;">
+              <svg width="160" height="120" viewBox="0 0 200 150">
+                <polygon points="30,50 100,25 170,50 100,75" fill="#d4a36a" stroke="#5e3e1c" stroke-width="2"/>
+                <polygon points="30,50 100,75 100,130 30,105" fill="#b8844c" stroke="#5e3e1c" stroke-width="2"/>
+                <polygon points="100,75 170,50 170,105 100,130" fill="#9c6b36" stroke="#5e3e1c" stroke-width="2"/>
+                <circle cx="55" cy="82" r="4.5" fill="#2b1b0e"/>
+                <circle cx="70" cy="88" r="4.5" fill="#2b1b0e"/>
+                <circle cx="85" cy="94" r="4.5" fill="#2b1b0e"/>
+              </svg>
+              <div style="font-size:0.85rem; color:var(--gold); font-weight:600;">Tocca la cassetta per guardare dentro</div>
+            </div>
+          `;
+                    document.getElementById("sheep-controls").innerHTML = "";
+                    document.getElementById("box-tap").onclick = () => {
+                        unlockFragment(0);
+                        document.getElementById("sheep-stage").innerHTML = `
+              <div style="text-align:center; padding:16px; background:rgba(243,198,105,0.12); border:1px solid var(--gold); border-radius:14px;">
+                <div style="font-size:0.8rem; color:var(--text-muted);">Hai trovato il Frammento #1</div>
+                <div style="font-family:var(--font-serif); font-size:1.6rem; color:var(--gold); font-weight:700; margin:6px 0;">${CONFIG.codes[0]}</div>
+              </div>
+            `;
+                        document.getElementById("sheep-controls").innerHTML = `<button class="btn-primary" onclick="closeModal()">Raccogli e torna all'Asteroide</button>`;
+                    };
+                }
+            };
+        }
+
+        /* =====================================================================
+           6. MINIGIOCO II: I 44 TRAMONTI (SPOSTA LA SEDIA)
+           ===================================================================== */
+        function openSunsetGame() {
+            let step = 0;
+
+            function renderStep() {
+                const current = CONFIG.sunsets[step];
+                const [c1, c2, c3] = current.sky;
+                document.documentElement.style.setProperty("--sky-top", c1);
+                document.documentElement.style.setProperty("--sky-mid", c2);
+                document.documentElement.style.setProperty("--sky-bottom", c3);
+
+                // Posizione sole lungo l'arco
+                const sunX = 70 + step * 52;
+                const sunY = 48 + step * 24;
+                const isLast = step === CONFIG.sunsets.length - 1;
+
+                if (isLast) unlockFragment(1);
+
+                openModal(`
+          <div class="modal-header">
+            <h2 class="modal-title">II. I Tramonti (${step + 1}/${CONFIG.sunsets.length})</h2>
+            <button class="close-btn" onclick="closeModal()">✕</button>
+          </div>
+          <div class="sunset-scene" style="background: linear-gradient(180deg, ${c1}, ${c2}, ${c3});">
+            <svg width="100%" height="100%" viewBox="0 0 360 210">
+              <circle cx="${sunX}" cy="${sunY}" r="22" fill="${isLast ? '#fff4d2' : '#ffcf6e'}" opacity="${isLast ? '0.2' : '0.95'}"/>
+              <!-- Orizzonte curvo dell'asteroide -->
+              <path d="M -20 210 Q 180 135 380 210 Z" fill="#12182b"/>
+              <!-- Sedia stilizzata che si sposta -->
+              <g transform="translate(${110 + step * 26}, 148)">
+                <line x1="0" y1="0" x2="0" y2="22" stroke="#f3c669" stroke-width="2.5"/>
+                <line x1="0" y1="11" x2="12" y2="11" stroke="#f3c669" stroke-width="2.5"/>
+                <line x1="12" y1="11" x2="12" y2="22" stroke="#f3c669" stroke-width="2.5"/>
+              </g>
+            </svg>
+          </div>
+          <p style="margin:0; font-size:0.9rem; line-height:1.45; text-align:center; color:var(--text-main);">
+            ${current.quote}
+          </p>
+          ${isLast
+                        ? `<div style="text-align:center; padding:10px; background:rgba(243,198,105,0.12); border:1px solid var(--gold); border-radius:12px;">
+                 <span style="font-size:0.78rem; color:var(--text-muted);">Frammento #2 sbloccato:</span>
+                 <strong style="font-family:var(--font-serif); font-size:1.2rem; color:var(--gold); margin-left:6px;">${CONFIG.codes[1]}</strong>
+               </div>
+               <button class="btn-primary" onclick="closeModal()">Torna all'Asteroide</button>`
+                        : `<button class="btn-primary" id="btn-move-chair">Sposta la sedia di qualche passo ➔</button>`
+                    }
+        `);
+
+                if (!isLast) {
+                    document.getElementById("btn-move-chair").onclick = () => {
+                        step++;
+                        playChime(392 + step * 65, 0.3);
+                        renderStep();
+                    };
+                }
+            }
+
+            renderStep();
+        }
+
+        /* =====================================================================
+           7. MINIGIOCO III: COLLEGA LE STELLE (COSTELLAZIONE PICCOLO PRINCIPE & VOLPE)
+           ===================================================================== */
+        function openStarsGame() {
+            // Coordinate relative (0-360 x 0-260) che disegnano Piccolo Principe (sx) + Volpe (dx)
+            const nodes = [
+                { x: 105, y: 175 }, // base sciarpa/mantello sx
+                { x: 125, y: 125 }, // spalla
+                { x: 120, y: 92 }, // testa Piccolo Principe
+                { x: 145, y: 95 }, // profilo viso
+                { x: 152, y: 138 }, // busto
+                { x: 175, y: 168 }, // seduto sull'asteroide
+                { x: 205, y: 168 }, // base volpe
+                { x: 212, y: 120 }, // dorso volpe
+                { x: 210, y: 88 }, // orecchio sx volpe
+                { x: 232, y: 88 }, // orecchio dx volpe
+                { x: 242, y: 135 }, // petto volpe
+                { x: 258, y: 172 }  // coda volpe
+            ];
+
+            let currentIdx = 0;
+
+            openModal(`
+        <div class="modal-header">
+          <h2 class="modal-title">III. La Costellazione</h2>
+          <button class="close-btn" onclick="closeModal()">✕</button>
+        </div>
+        <p id="stars-hint" style="margin:0; font-size:0.86rem; color:var(--text-muted);">
+          Tocca in sequenza le stelle luminose per rivelare chi ti aspetta tra gli astri.
+        </p>
+        <svg class="constellation-svg" id="constellation-svg" viewBox="0 0 360 260">
+          <!-- Arco asteroide sotto -->
+          <path d="M 40 205 Q 180 155 320 205" fill="none" stroke="rgba(243,198,105,0.35)" stroke-width="2"/>
+          <polyline id="constellation-line" points="" fill="none" stroke="#f3c669" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <g id="constellation-stars"></g>
+        </svg>
+        <div id="stars-footer"></div>
+      `);
+
+            const starsGroup = document.getElementById("constellation-stars");
+            const polyline = document.getElementById("constellation-line");
+
+            function drawConstellation() {
+                const pts = nodes.slice(0, currentIdx).map(n => `${n.x},${n.y}`).join(" ");
+                polyline.setAttribute("points", pts);
+
+                starsGroup.innerHTML = nodes.map((n, i) => {
+                    const isDone = i < currentIdx;
+                    const isNext = i === currentIdx;
+                    return `
+            <g class="star-node" data-idx="${i}" style="cursor:pointer;">
+              ${isNext ? `<circle cx="${n.x}" cy="${n.y}" r="14" fill="rgba(243,198,105,0.22)"/>` : ""}
+              <circle cx="${n.x}" cy="${n.y}" r="${isNext ? 6.5 : 4.5}" fill="${isDone || isNext ? '#f3c669' : '#6c7a9c'}"/>
+            </g>
+          `;
+                }).join("");
+
+                document.querySelectorAll(".star-node").forEach(el => {
+                    el.addEventListener("pointerdown", () => {
+                        const idx = Number(el.dataset.idx);
+                        if (idx === currentIdx) {
+                            playChime(440 + currentIdx * 45, 0.25);
+                            currentIdx++;
+                            drawConstellation();
+                            if (currentIdx === nodes.length) {
+                                unlockFragment(2);
+                                document.getElementById("stars-hint").innerHTML = `<span style="color:var(--gold); font-weight:600;">«Gli uomini hanno dimenticato questa verità, ma tu non la devi dimenticare...»</span>`;
+                                document.getElementById("stars-footer").innerHTML = `
+                  <div style="text-align:center; padding:10px; margin-bottom:10px; background:rgba(243,198,105,0.12); border:1px solid var(--gold); border-radius:12px;">
+                    <span style="font-size:0.78rem; color:var(--text-muted);">Frammento #3 sbloccato:</span>
+                    <strong style="font-family:var(--font-serif); font-size:1.2rem; color:var(--gold); margin-left:6px;">${CONFIG.codes[2]}</strong>
+                  </div>
+                  <button class="btn-primary" onclick="closeModal()">Torna all'Asteroide</button>
+                `;
+                            }
+                        }
+                    });
+                });
+            }
+
+            drawConstellation();
+        }
+
+        /* =====================================================================
+           8. ARCHIVIO STELLARE & SCRIGNO FINALE
+           ===================================================================== */
+        document.getElementById("btn-archive").onclick = () => {
+            playChime(587.33, 0.25);
+            const listHtml = CONFIG.starsArchive.map(s => `
+        <div class="star-entry">
+          <div class="star-icon">✦</div>
+          <div>
+            <div class="star-date">${s.date}</div>
+            <div class="star-title">${s.title}</div>
+            <p class="star-desc">${s.desc}</p>
+          </div>
+        </div>
+      `).join("");
+
+            openModal(`
+        <div class="modal-header">
+          <h2 class="modal-title">✧ Archivio Stellare</h2>
+          <button class="close-btn" onclick="closeModal()">✕</button>
+        </div>
+        <p style="margin:0; font-size:0.84rem; color:var(--text-muted);">
+          Ogni stella nel cielo ricorda un giorno importante. Col tempo ne accenderemo molte altre.
+        </p>
+        <div class="star-timeline">${listHtml}</div>
+      `);
+        };
+
+        document.getElementById("btn-chest").onclick = () => {
+            const count = state.fragments.filter(Boolean).length;
+            if (count < 3) {
+                playChime(261.63, 0.2);
+                openModal(`
+          <div class="modal-header">
+            <h2 class="modal-title">Scrigno Sigillato</h2>
+            <button class="close-btn" onclick="closeModal()">✕</button>
+          </div>
+          <p style="margin:0; font-size:0.9rem; line-height:1.45;">
+            Lo scrigno richiede <strong>3 frammenti di codice</strong> per essere aperto. Ne hai trovati <strong>${count} su 3</strong>: completa gli altri punti sull'asteroide!
+          </p>
+          <button class="btn-primary" onclick="closeModal()">Ho capito</button>
+        `);
+                return;
+            }
+
+            if (state.unlocked) {
+                showFinalLetter();
+                return;
+            }
+
+            openModal(`
+        <div class="modal-header">
+          <h2 class="modal-title">Inserisci i 3 Frammenti</h2>
+          <button class="close-btn" onclick="closeModal()">✕</button>
+        </div>
+        <p style="margin:0; font-size:0.86rem; color:var(--text-muted);">
+          Inserisci i tre codici raccolti sull'asteroide per aprire il regalo:
+        </p>
+        <div class="code-inputs">
+          <input class="code-input" id="in-0" placeholder="I" value="${state.fragments[0] || ''}" />
+          <input class="code-input" id="in-1" placeholder="II" value="${state.fragments[1] || ''}" />
+          <input class="code-input" id="in-2" placeholder="III" value="${state.fragments[2] || ''}" />
+        </div>
+        <p id="code-error" style="margin:0; font-size:0.8rem; color:#ff6b81; display:none;">Codice non corretto, controlla l'inventario!</p>
+        <button class="btn-primary" id="btn-verify-code">Sblocca lo Scrigno ✨</button>
+      `);
+
+            document.getElementById("btn-verify-code").onclick = () => {
+                const v0 = document.getElementById("in-0").value.trim().toUpperCase();
+                const v1 = document.getElementById("in-1").value.trim().toUpperCase();
+                const v2 = document.getElementById("in-2").value.trim().toUpperCase();
+
+                if (v0 === CONFIG.codes[0] && v1 === CONFIG.codes[1] && v2 === CONFIG.codes[2]) {
+                    state.unlocked = true;
+                    saveState();
+                    playChime(880, 0.7);
+                    showFinalLetter();
+                } else {
+                    document.getElementById("code-error").style.display = "block";
+                }
+            };
+        };
+
+        function showFinalLetter() {
+            const paras = CONFIG.finalLetter.paragraphs.map(p => `<p>${p}</p>`).join("");
+            openModal(`
+        <div class="modal-header">
+          <h2 class="modal-title">🎁 Messaggio Sbloccato</h2>
+          <button class="close-btn" onclick="closeModal()">✕</button>
+        </div>
+        <div class="letter-paper">
+          <h3>${CONFIG.finalLetter.title}</h3>
+          ${paras}
+          <p style="text-align:right; font-weight:600; margin-bottom:0;">${CONFIG.finalLetter.signature}</p>
+        </div>
+      `);
+        }
+
+        /* =====================================================================
+           9. COLLEGAMENTO NODI & RESET SEGRETO PER I TEST
+           ===================================================================== */
+        document.querySelector('[data-quest="0"]').onclick = openSheepGame;
+        document.querySelector('[data-quest="1"]').onclick = openSunsetGame;
+        document.querySelector('[data-quest="2"]').onclick = openStarsGame;
+
+        // Tieni premuto 2 secondi su "ASTEROIDE B-612" in alto a sinistra per resettare i progressi durante i test
+        let pressTimer;
+        const badge = document.getElementById("title-badge");
+        badge.addEventListener("pointerdown", () => {
+            pressTimer = setTimeout(() => {
+                if (confirm("Vuoi resettare i progressi del gioco per testarlo da capo?")) {
+                    localStorage.removeItem(STORAGE_KEY);
+                    location.reload();
+                }
+            }, 2000);
+        });
+        badge.addEventListener("pointerup", () => clearTimeout(pressTimer));
+
+        renderHub();
+    </script>
+</body>
+
+</html>
