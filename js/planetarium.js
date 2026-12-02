@@ -207,10 +207,52 @@
     // LINEE DELLE COSTELLAZIONI
     // --------------------------------------------------
 
+
     function drawConstellationLines() {
         const stars = getStars();
 
         if (stars.length < 2) return;
+
+        // Converte le coordinate sferiche in un vettore 3D.
+        function toVector(star) {
+            const yaw = toRadians(star.yaw);
+            const pitch = toRadians(star.pitch);
+
+            return {
+                x: Math.cos(pitch) * Math.sin(yaw),
+                y: Math.sin(pitch),
+                z: Math.cos(pitch) * Math.cos(yaw)
+            };
+        }
+
+        // Interpolazione sferica tra due stelle (SLERP).
+        function interpolate(a, b, t) {
+            const dot = clamp(
+                a.x * b.x + a.y * b.y + a.z * b.z,
+                -1,
+                1
+            );
+
+            const angle = Math.acos(dot);
+            const sinAngle = Math.sin(angle);
+
+            if (sinAngle < 0.0001) {
+                return {
+                    x: a.x + (b.x - a.x) * t,
+                    y: a.y + (b.y - a.y) * t,
+                    z: a.z + (b.z - a.z) * t
+                };
+            }
+
+            const weightA = Math.sin((1 - t) * angle) / sinAngle;
+            const weightB = Math.sin(t * angle) / sinAngle;
+
+            return {
+                x: a.x * weightA + b.x * weightB,
+                y: a.y * weightA + b.y * weightB,
+                z: a.z * weightA + b.z * weightB
+            };
+        }
 
         ctx.save();
 
@@ -218,27 +260,71 @@
         ctx.lineWidth = 1.2;
         ctx.setLineDash([4, 5]);
 
+        // Evita che le linee si estendano eccessivamente
+        // vicino all'orizzonte della visuale.
+        const visibilityLimit = 0.08;
+
+        // Numero di campioni per ogni collegamento.
+        const segments = 64;
+
         for (let i = 1; i < stars.length; i++) {
-            const previous = projectPoint(
-                stars[i - 1].yaw,
-                stars[i - 1].pitch
-            );
+            const start = toVector(stars[i - 1]);
+            const end = toVector(stars[i]);
 
-            const current = projectPoint(
-                stars[i].yaw,
-                stars[i].pitch
-            );
+            const angle = Math.acos(clamp(
+                start.x * end.x +
+                start.y * end.y +
+                start.z * end.z,
+                -1,
+                1
+            ));
 
-            if (!previous || !current) continue;
+            // Due stelle quasi sovrapposte non richiedono una linea.
+            if (angle < 0.001) continue;
 
             ctx.beginPath();
-            ctx.moveTo(previous.x, previous.y);
-            ctx.lineTo(current.x, current.y);
+
+            let drawing = false;
+
+            for (let j = 0; j <= segments; j++) {
+                const t = j / segments;
+                const point = interpolate(start, end, t);
+
+                // Il punto deve trovarsi davanti alla visuale.
+                const yaw = Math.atan2(point.x, point.z);
+                const pitch = Math.asin(clamp(point.y, -1, 1));
+
+                const relativeYaw = normalizeAngle(
+                    yaw - yaw + Math.PI
+                ) - Math.PI;
+
+                // Proiezione tramite la funzione già esistente.
+                const pointYaw = Math.atan2(point.x, point.z) * 180 / Math.PI;
+                const pointPitch = Math.asin(
+                    clamp(point.y, -1, 1)
+                ) * 180 / Math.PI;
+
+                const position = projectPoint(pointYaw, pointPitch);
+
+                if (!position || position.depth <= visibilityLimit) {
+                    drawing = false;
+                    continue;
+                }
+
+                if (!drawing) {
+                    ctx.moveTo(position.x, position.y);
+                    drawing = true;
+                } else {
+                    ctx.lineTo(position.x, position.y);
+                }
+            }
+
             ctx.stroke();
         }
 
         ctx.restore();
     }
+
 
     // --------------------------------------------------
     // DISEGNO STELLE IMPORTANTI
