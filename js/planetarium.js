@@ -1,0 +1,681 @@
+
+(() => {
+    "use strict";
+
+    const ns = window.B612 = window.B612 || {};
+    const CONFIG = ns.CONFIG;
+
+    const canvas = document.getElementById("planetarium-canvas");
+    const screen = document.getElementById("planetarium-screen");
+    const app = document.getElementById("app");
+
+    const coordsElement = document.getElementById("celestial-coords");
+    const cardElement = document.getElementById("planetarium-card");
+
+    const btnArchive = document.getElementById("btn-archive");
+    const btnBack = document.getElementById("btn-back-hub");
+    const btnAddStar = document.getElementById("btn-open-add-star");
+
+    if (!canvas || !screen || !CONFIG) {
+        console.error("[B612] Planetarium: elementi necessari mancanti.");
+        return;
+    }
+
+    const ctx = canvas.getContext("2d");
+
+    const SETTINGS = {
+        backgroundStars: 220,
+        selectionRadius: 18,
+        minStarDistance: 28,
+        dragSensitivity: 0.005,
+        pitchLimit: Math.PI / 2 - 0.08
+    };
+
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+
+    // Rotazione della visuale: radianti.
+    let yaw = 0;
+    let pitch = 0;
+
+    let dragging = false;
+    let moved = false;
+    let lastX = 0;
+    let lastY = 0;
+
+    let selectedStar = null;
+    let backgroundStars = [];
+    let animationFrame = null;
+
+    const clamp = (value, min, max) =>
+        Math.max(min, Math.min(max, value));
+
+    const random = (min, max) =>
+        Math.random() * (max - min) + min;
+
+    const toRadians = degrees => degrees * Math.PI / 180;
+
+    const normalizeAngle = angle =>
+        ((angle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+
+    function escapeHTML(value) {
+        return String(value).replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[char]);
+    }
+
+    function getStars() {
+        // customStars contiene già le stelle predefinite
+        // perché viene inizializzato da core.js.
+        return Array.isArray(ns.state?.customStars)
+            ? ns.state.customStars
+            : (CONFIG.defaultStars || []);
+    }
+
+    function getStarName(star) {
+        return star.title || "Stella";
+    }
+
+    // --------------------------------------------------
+    // GENERAZIONE STELLE DI SFONDO
+    // --------------------------------------------------
+
+    function generateBackgroundStars() {
+        backgroundStars = [];
+
+        for (let i = 0; i < SETTINGS.backgroundStars; i++) {
+            backgroundStars.push({
+                yaw: random(0, 360),
+                pitch: Math.asin(random(-1, 1)) * 180 / Math.PI,
+                radius: random(0.5, 1.8),
+                alpha: random(0.25, 0.85),
+                phase: random(0, Math.PI * 2)
+            });
+        }
+    }
+
+    // --------------------------------------------------
+    // PROIEZIONE 3D -> 2D
+    // Le coordinate delle stelle sono in gradi.
+    // La visuale è gestita in radianti.
+    // --------------------------------------------------
+
+    function projectPoint(pointYaw, pointPitch) {
+        const pointYawRad = toRadians(pointYaw);
+        const pointPitchRad = toRadians(pointPitch);
+
+        const relativeYaw = normalizeAngle(
+            pointYawRad - yaw + Math.PI
+        ) - Math.PI;
+
+        const relativePitch = pointPitchRad - pitch;
+
+        const x3d =
+            Math.cos(relativePitch) * Math.sin(relativeYaw);
+
+        const y3d =
+            Math.sin(relativePitch);
+
+        const z3d =
+            Math.cos(relativePitch) * Math.cos(relativeYaw);
+
+        if (z3d <= 0.01) return null;
+
+        const focalLength = Math.min(width, height) * 0.85;
+
+        return {
+            x: width / 2 + x3d * focalLength / z3d,
+            y: height / 2 - y3d * focalLength / z3d,
+            depth: z3d
+        };
+    }
+
+    // --------------------------------------------------
+    // RESIZE CANVAS
+    // --------------------------------------------------
+
+    function resizeCanvas() {
+        const rect = canvas.getBoundingClientRect();
+
+        if (!rect.width || !rect.height) return;
+
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        width = rect.width;
+        height = rect.height;
+
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        render();
+    }
+
+    // --------------------------------------------------
+    // DISEGNO SFONDO
+    // --------------------------------------------------
+
+    function drawBackground() {
+        const gradient = ctx.createRadialGradient(
+            width / 2,
+            height / 2,
+            0,
+            width / 2,
+            height / 2,
+            Math.max(width, height) * 0.8
+        );
+
+        gradient.addColorStop(0, "#111b36");
+        gradient.addColorStop(0.6, "#080f20");
+        gradient.addColorStop(1, "#030713");
+
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, width, height);
+
+        backgroundStars.forEach(star => {
+            const position = projectPoint(star.yaw, star.pitch);
+
+            if (!position) return;
+
+            const twinkle =
+                0.75 + Math.sin(Date.now() * 0.001 + star.phase) * 0.25;
+
+            ctx.globalAlpha = star.alpha * twinkle;
+            ctx.fillStyle = "#dce8ff";
+
+            ctx.beginPath();
+            ctx.arc(
+                position.x,
+                position.y,
+                star.radius,
+                0,
+                Math.PI * 2
+            );
+            ctx.fill();
+        });
+
+        ctx.globalAlpha = 1;
+    }
+
+    // --------------------------------------------------
+    // LINEE DELLE COSTELLAZIONI
+    // --------------------------------------------------
+
+    function drawConstellationLines() {
+        const stars = getStars();
+
+        if (stars.length < 2) return;
+
+        ctx.save();
+
+        ctx.strokeStyle = "rgba(151, 185, 255, 0.35)";
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([4, 5]);
+
+        for (let i = 1; i < stars.length; i++) {
+            const previous = projectPoint(
+                stars[i - 1].yaw,
+                stars[i - 1].pitch
+            );
+
+            const current = projectPoint(
+                stars[i].yaw,
+                stars[i].pitch
+            );
+
+            if (!previous || !current) continue;
+
+            ctx.beginPath();
+            ctx.moveTo(previous.x, previous.y);
+            ctx.lineTo(current.x, current.y);
+            ctx.stroke();
+        }
+
+        ctx.restore();
+    }
+
+    // --------------------------------------------------
+    // DISEGNO STELLE IMPORTANTI
+    // --------------------------------------------------
+
+    function drawImportantStars() {
+        getStars().forEach(star => {
+            const position = projectPoint(star.yaw, star.pitch);
+
+            if (!position) return;
+
+            const isSelected = selectedStar === star;
+            const radius = isSelected ? 5 : 3.2;
+
+            const glow = ctx.createRadialGradient(
+                position.x,
+                position.y,
+                0,
+                position.x,
+                position.y,
+                isSelected ? 24 : 15
+            );
+
+            glow.addColorStop(0, "rgba(255, 235, 190, 0.35)");
+            glow.addColorStop(1, "rgba(255, 235, 190, 0)");
+
+            ctx.fillStyle = glow;
+            ctx.beginPath();
+            ctx.arc(position.x, position.y, 24, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = isSelected ? "#fff0bc" : "#f5e8c9";
+
+            ctx.beginPath();
+            ctx.arc(
+                position.x,
+                position.y,
+                radius,
+                0,
+                Math.PI * 2
+            );
+            ctx.fill();
+
+            if (isSelected) {
+                ctx.font = "12px sans-serif";
+                ctx.fillStyle = "#ffffff";
+                ctx.textAlign = "center";
+
+                ctx.fillText(
+                    getStarName(star),
+                    position.x,
+                    position.y - 17
+                );
+            }
+        });
+    }
+
+    // --------------------------------------------------
+    // RENDER PRINCIPALE
+    // --------------------------------------------------
+
+    function render() {
+        if (!width || !height) return;
+
+        ctx.clearRect(0, 0, width, height);
+
+        drawBackground();
+        drawConstellationLines();
+        drawImportantStars();
+    }
+
+    // --------------------------------------------------
+    // SELEZIONE STELLE
+    // --------------------------------------------------
+
+    function selectStar(star) {
+        selectedStar = star;
+
+        if (cardElement) {
+            cardElement.innerHTML = `
+                <div class="star-detail-card">
+                    <span class="star-date">
+                        ${escapeHTML(star.dateLabel || "")}
+                    </span>
+
+                    <h3 class="star-title">
+                        ${escapeHTML(getStarName(star))}
+                    </h3>
+
+                    <p class="star-desc">
+                        ${escapeHTML(star.desc || "")}
+                    </p>
+                </div>
+            `;
+
+            cardElement.classList.add("visible");
+        }
+
+        if (coordsElement) {
+            coordsElement.textContent =
+                `YAW ${Number(star.yaw).toFixed(1)}° · ` +
+                `PITCH ${Number(star.pitch).toFixed(1)}°`;
+        }
+
+        render();
+    }
+
+    function findStarAt(x, y) {
+        let closest = null;
+        let closestDistance = SETTINGS.selectionRadius;
+
+        getStars().forEach(star => {
+            const position = projectPoint(star.yaw, star.pitch);
+
+            if (!position) return;
+
+            const distance = Math.hypot(
+                position.x - x,
+                position.y - y
+            );
+
+            if (distance < closestDistance) {
+                closest = star;
+                closestDistance = distance;
+            }
+        });
+
+        return closest;
+    }
+
+    // --------------------------------------------------
+    // MOUSE E TOUCH
+    // --------------------------------------------------
+
+    function pointerDown(event) {
+        if (!screen.classList.contains("active")) return;
+
+        dragging = true;
+        moved = false;
+
+        lastX = event.clientX;
+        lastY = event.clientY;
+
+        canvas.setPointerCapture?.(event.pointerId);
+    }
+
+    function pointerMove(event) {
+        if (!dragging) return;
+
+        const dx = event.clientX - lastX;
+        const dy = event.clientY - lastY;
+
+        if (Math.abs(dx) + Math.abs(dy) > 3) {
+            moved = true;
+        }
+
+        yaw -= dx * SETTINGS.dragSensitivity;
+
+        pitch = clamp(
+            pitch + dy * SETTINGS.dragSensitivity,
+            -SETTINGS.pitchLimit,
+            SETTINGS.pitchLimit
+        );
+
+        lastX = event.clientX;
+        lastY = event.clientY;
+
+        render();
+    }
+
+    function pointerUp(event) {
+        if (!dragging) return;
+
+        dragging = false;
+
+        if (!moved) {
+            const rect = canvas.getBoundingClientRect();
+
+            const x = event.clientX - rect.left;
+            const y = event.clientY - rect.top;
+
+            const star = findStarAt(x, y);
+
+            if (star) {
+                selectStar(star);
+            }
+        }
+
+        if (canvas.hasPointerCapture?.(event.pointerId)) {
+            canvas.releasePointerCapture(event.pointerId);
+        }
+    }
+
+    canvas.addEventListener("pointerdown", pointerDown);
+    canvas.addEventListener("pointermove", pointerMove);
+    canvas.addEventListener("pointerup", pointerUp);
+
+    canvas.addEventListener("pointercancel", () => {
+        dragging = false;
+    });
+
+    canvas.style.touchAction = "none";
+
+    // --------------------------------------------------
+    // APERTURA E CHIUSURA PLANETARIO
+    // --------------------------------------------------
+
+    function openPlanetarium() {
+        if (!app || !screen) return;
+
+        app.classList.add("hidden-view");
+        screen.classList.add("active");
+
+        requestAnimationFrame(resizeCanvas);
+
+        if (animationFrame) {
+            cancelAnimationFrame(animationFrame);
+        }
+
+        function animate() {
+            if (!screen.classList.contains("active")) {
+                animationFrame = null;
+                return;
+            }
+
+            render();
+            animationFrame = requestAnimationFrame(animate);
+        }
+
+        animate();
+    }
+
+    function closePlanetarium() {
+        if (!app || !screen) return;
+
+        screen.classList.remove("active");
+        app.classList.remove("hidden-view");
+
+        if (animationFrame) {
+            cancelAnimationFrame(animationFrame);
+            animationFrame = null;
+        }
+    }
+
+    btnArchive?.addEventListener("click", openPlanetarium);
+    btnBack?.addEventListener("click", closePlanetarium);
+
+    // --------------------------------------------------
+    // DISTANZA ANGOLARE TRA DUE STELLE
+    // --------------------------------------------------
+
+    function angularDistance(a, b) {
+        const yawA = toRadians(a.yaw);
+        const pitchA = toRadians(a.pitch);
+
+        const yawB = toRadians(b.yaw);
+        const pitchB = toRadians(b.pitch);
+
+        const cosDistance =
+            Math.sin(pitchA) * Math.sin(pitchB) +
+            Math.cos(pitchA) * Math.cos(pitchB) *
+            Math.cos(yawA - yawB);
+
+        return Math.acos(clamp(cosDistance, -1, 1));
+    }
+
+    // --------------------------------------------------
+    // POSIZIONE AUTOMATICA PER NUOVE STELLE
+    // --------------------------------------------------
+
+    function findAvailablePosition() {
+        const existingStars = getStars();
+
+        const minimumDistance =
+            toRadians(SETTINGS.minStarDistance);
+
+        let bestPosition = null;
+        let bestDistance = -1;
+
+        for (let i = 0; i < 300; i++) {
+            const candidate = {
+                yaw: random(0, 360),
+                pitch: Math.asin(random(-1, 1)) * 180 / Math.PI
+            };
+
+            let nearestDistance = Infinity;
+
+            existingStars.forEach(star => {
+                const distance = angularDistance(candidate, star);
+                nearestDistance = Math.min(nearestDistance, distance);
+            });
+
+            if (nearestDistance > bestDistance) {
+                bestDistance = nearestDistance;
+                bestPosition = candidate;
+            }
+
+            if (nearestDistance >= minimumDistance) {
+                return candidate;
+            }
+        }
+
+        return bestPosition || {
+            yaw: random(0, 360),
+            pitch: random(-30, 30)
+        };
+    }
+
+    // --------------------------------------------------
+    // MODALE AGGIUNTA STELLA
+    // --------------------------------------------------
+
+    function openAddStarModal() {
+        if (typeof ns.openModal !== "function") return;
+
+        const html = `
+            <div class="add-star-modal">
+                <h2>Una nuova stella</h2>
+
+                <p class="modal-subtitle">
+                    Aggiungi un nuovo ricordo alla volta celeste.
+                </p>
+
+                <form id="form-add-star">
+                    <label for="star-date">Data</label>
+                    <input
+                        type="date"
+                        id="star-date"
+                        name="date"
+                        required
+                    >
+
+                    <label for="star-title">Titolo</label>
+                    <input
+                        type="text"
+                        id="star-title"
+                        name="title"
+                        placeholder="Il nome della stella"
+                        maxlength="60"
+                        required
+                    >
+
+                    <label for="star-desc">Descrizione</label>
+                    <textarea
+                        id="star-desc"
+                        name="desc"
+                        placeholder="Racconta il tuo ricordo..."
+                        maxlength="300"
+                        rows="3"
+                        required
+                    ></textarea>
+
+                    <button type="submit" class="btn-primary">
+                        Aggiungi stella
+                    </button>
+                </form>
+            </div>
+        `;
+
+        ns.openModal(html, true);
+
+        requestAnimationFrame(() => {
+            const form = document.getElementById("form-add-star");
+
+            if (!form) return;
+
+            form.addEventListener("submit", event => {
+                event.preventDefault();
+
+                const formData = new FormData(form);
+
+                const date = formData.get("date");
+                const title = String(formData.get("title") || "").trim();
+                const desc = String(formData.get("desc") || "").trim();
+
+                if (!date || !title || !desc) return;
+
+                const position = findAvailablePosition();
+                const dateObject = new Date(`${date}T12:00:00`);
+
+                const dateLabel = dateObject.toLocaleDateString(
+                    "it-IT",
+                    {
+                        day: "numeric",
+                        month: "long",
+                        year: "numeric"
+                    }
+                );
+
+                const newStar = {
+                    yaw: position.yaw,
+                    pitch: position.pitch,
+                    rawDate: date,
+                    dateLabel,
+                    title,
+                    desc
+                };
+
+                if (!Array.isArray(ns.state.customStars)) {
+                    ns.state.customStars = [...(CONFIG.defaultStars || [])];
+                }
+
+                ns.state.customStars.push(newStar);
+
+                if (typeof ns.saveState === "function") {
+                    ns.saveState();
+                }
+
+                if (typeof ns.playChime === "function") {
+                    ns.playChime(660, 0.3);
+                }
+
+                if (typeof ns.closeModal === "function") {
+                    ns.closeModal();
+                }
+
+                selectStar(newStar);
+            });
+        });
+    }
+
+    btnAddStar?.addEventListener("click", openAddStarModal);
+
+    // --------------------------------------------------
+    // INIZIALIZZAZIONE
+    // --------------------------------------------------
+
+    generateBackgroundStars();
+
+    window.addEventListener("resize", resizeCanvas);
+
+    ns.planetarium = {
+        open: openPlanetarium,
+        close: closePlanetarium,
+        render,
+        selectStar,
+        resize: resizeCanvas
+    };
+
+})();

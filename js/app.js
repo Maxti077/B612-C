@@ -1,0 +1,517 @@
+
+(() => {
+    "use strict";
+
+    const ns = window.B612 = window.B612 || {};
+    const CONFIG = ns.CONFIG;
+
+    if (!CONFIG || !ns.state) {
+        console.error("[B612] App: CONFIG o state non disponibili.");
+        return;
+    }
+
+    // --------------------------------------------------
+    // ELEMENTI DOM
+    // --------------------------------------------------
+
+    const titleBadge = document.getElementById("title-badge");
+    const chestButton = document.getElementById("btn-chest");
+    const foxDialogue = document.getElementById("fox-dialogue");
+    const chestLabel = document.getElementById("chest-label");
+
+    const questNodes = document.querySelectorAll(".quest-node");
+
+    const slots = [
+        document.getElementById("slot-0"),
+        document.getElementById("slot-1"),
+        document.getElementById("slot-2")
+    ];
+
+    // --------------------------------------------------
+    // UTILITY
+    // --------------------------------------------------
+
+    function escapeHTML(value) {
+        return String(value).replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[char]);
+    }
+
+    function setFoxDialogue(message) {
+        if (foxDialogue) {
+            foxDialogue.textContent = message;
+        }
+    }
+
+    // --------------------------------------------------
+    // GESTIONE PROGRESSIONE
+    // --------------------------------------------------
+
+    function getFragment(index) {
+        const fragments = ns.state.fragments || [];
+
+        return fragments[index];
+    }
+
+    function hasFragment(index) {
+        return Boolean(getFragment(index));
+    }
+
+    function isQuestCompleted(index) {
+        return hasFragment(index);
+    }
+
+    function allQuestsCompleted() {
+        return CONFIG.codes.every((_, index) =>
+            isQuestCompleted(index)
+        );
+    }
+
+    function isChestUnlocked() {
+        const unlocked = ns.state.unlocked;
+
+        if (typeof unlocked === "boolean") {
+            return unlocked;
+        }
+
+        if (Array.isArray(unlocked)) {
+            return unlocked.includes("chest");
+        }
+
+        return Boolean(unlocked?.chest);
+    }
+
+    function setChestUnlocked(value) {
+        if (typeof ns.state.unlocked === "boolean") {
+            ns.state.unlocked = value;
+            return;
+        }
+
+        if (Array.isArray(ns.state.unlocked)) {
+            if (value && !ns.state.unlocked.includes("chest")) {
+                ns.state.unlocked.push("chest");
+            }
+
+            if (!value) {
+                ns.state.unlocked = ns.state.unlocked.filter(
+                    item => item !== "chest"
+                );
+            }
+
+            return;
+        }
+
+        if (!ns.state.unlocked || typeof ns.state.unlocked !== "object") {
+            ns.state.unlocked = {};
+        }
+
+        ns.state.unlocked.chest = value;
+    }
+
+    // --------------------------------------------------
+    // AGGIORNAMENTO SLOT
+    // --------------------------------------------------
+
+    function renderSlots() {
+        slots.forEach((slot, index) => {
+            if (!slot) return;
+
+            const fragment = getFragment(index);
+            const completed = Boolean(fragment);
+
+            slot.classList.toggle("filled", completed);
+            slot.classList.toggle("empty", !completed);
+
+            if (completed) {
+                const value = typeof fragment === "string"
+                    ? fragment
+                    : CONFIG.codes[index];
+
+                slot.textContent = value;
+                slot.setAttribute(
+                    "aria-label",
+                    `Codice ${index + 1} ottenuto`
+                );
+            } else {
+                slot.textContent = "?";
+                slot.setAttribute(
+                    "aria-label",
+                    `Codice ${index + 1} mancante`
+                );
+            }
+        });
+    }
+
+    // --------------------------------------------------
+    // AGGIORNAMENTO QUEST
+    // --------------------------------------------------
+
+    function renderQuests() {
+        questNodes.forEach(node => {
+            const index = Number(node.dataset.quest);
+
+            if (!Number.isInteger(index) || index < 0 || index > 2) {
+                return;
+            }
+
+            const completed = isQuestCompleted(index);
+
+            // La classe .done corrisponde al CSS esistente.
+            node.classList.toggle("done", completed);
+            node.classList.toggle("available", !completed);
+
+            node.setAttribute(
+                "aria-pressed",
+                completed ? "true" : "false"
+            );
+
+            node.setAttribute(
+                "aria-label",
+                completed
+                    ? `Missione ${index + 1} completata`
+                    : `Missione ${index + 1}`
+            );
+        });
+    }
+
+    // --------------------------------------------------
+    // AGGIORNAMENTO SCRIGNO
+    // --------------------------------------------------
+
+    function renderChest() {
+        if (!chestButton) return;
+
+        const completedCount = CONFIG.codes.filter((_, index) =>
+            isQuestCompleted(index)
+        ).length;
+
+        const ready = allQuestsCompleted();
+        const unlocked = isChestUnlocked();
+
+        chestButton.disabled = !ready && !unlocked;
+
+        chestButton.classList.toggle("locked", !ready && !unlocked);
+
+        // La classe .ready corrisponde al CSS esistente.
+        chestButton.classList.toggle("ready", ready && !unlocked);
+
+        chestButton.classList.toggle("unlocked", unlocked);
+
+        chestButton.setAttribute(
+            "aria-label",
+            unlocked
+                ? "Apri lo scrigno"
+                : ready
+                    ? "Inserisci i tre codici"
+                    : "Completa tutte le missioni per sbloccare lo scrigno"
+        );
+
+        if (chestLabel) {
+            chestLabel.textContent = unlocked
+                ? "Scrigno aperto"
+                : `Scrigno (${completedCount}/3)`;
+        }
+    }
+
+    // --------------------------------------------------
+    // RENDER HUB COMPLETO
+    // --------------------------------------------------
+
+    ns.renderHub = function () {
+        renderQuests();
+        renderSlots();
+        renderChest();
+
+        if (isChestUnlocked()) {
+            setFoxDialogue(
+                "Hai trovato tutti i frammenti. " +
+                "La tua ultima sorpresa ti aspetta..."
+            );
+            return;
+        }
+
+        if (allQuestsCompleted()) {
+            setFoxDialogue(
+                "Hai raccolto tutti i frammenti! " +
+                "Ora prova ad aprire lo scrigno."
+            );
+            return;
+        }
+
+        const completed = CONFIG.codes.filter((_, index) =>
+            isQuestCompleted(index)
+        ).length;
+
+        if (completed === 0) {
+            setFoxDialogue(
+                "Ci sono ancora tanti ricordi da scoprire. " +
+                "Ti aiuterò a ritrovarli."
+            );
+        } else {
+            setFoxDialogue(
+                `Hai recuperato ${completed} frammenti su 3. Continua così!`
+            );
+        }
+    };
+
+    // --------------------------------------------------
+    // AVVIO MINIGIOCHI
+    // --------------------------------------------------
+
+    const minigames = [
+        () => ns.openSheepGame?.(),
+        () => ns.openSunsetGame?.(),
+        () => ns.openStarsGame?.()
+    ];
+
+    function openQuest(index) {
+        if (isQuestCompleted(index)) {
+            setFoxDialogue(
+                "Questo ricordo lo hai già recuperato. " +
+                "Prova a cercarne un altro!"
+            );
+            return;
+        }
+
+        if (typeof minigames[index] !== "function") return;
+
+        const functionNames = [
+            "openSheepGame",
+            "openSunsetGame",
+            "openStarsGame"
+        ];
+
+        if (typeof ns[functionNames[index]] !== "function") {
+            console.error(`[B612] Minigioco ${index} non disponibile.`);
+            return;
+        }
+
+        minigames[index]();
+    }
+
+    document.querySelectorAll("[data-quest]").forEach(node => {
+        node.addEventListener("click", () => {
+            const index = Number(node.dataset.quest);
+
+            if (index >= 0 && index < 3) {
+                openQuest(index);
+            }
+        });
+    });
+
+    // --------------------------------------------------
+    // VERIFICA CODICI E SCRIGNO
+    // --------------------------------------------------
+
+    function openChestModal() {
+        if (!allQuestsCompleted() && !isChestUnlocked()) {
+            setFoxDialogue(
+                "Prima devi recuperare tutti e tre i frammenti!"
+            );
+            return;
+        }
+
+        if (isChestUnlocked()) {
+            showFinalLetter();
+            return;
+        }
+
+        const html = `
+            <div class="chest-modal">
+                <h2>Lo scrigno dei ricordi</h2>
+
+                <p>
+                    Tre frammenti, tre codici.
+                    Riuscirai a ricomporli?
+                </p>
+
+                <form id="form-chest">
+                    <label for="chest-code-0">Primo codice</label>
+                    <input
+                        type="text"
+                        id="chest-code-0"
+                        placeholder="Inserisci il codice"
+                        autocomplete="off"
+                        required
+                    >
+
+                    <label for="chest-code-1">Secondo codice</label>
+                    <input
+                        type="text"
+                        id="chest-code-1"
+                        placeholder="Inserisci il codice"
+                        autocomplete="off"
+                        required
+                    >
+
+                    <label for="chest-code-2">Terzo codice</label>
+                    <input
+                        type="text"
+                        id="chest-code-2"
+                        placeholder="Inserisci il codice"
+                        autocomplete="off"
+                        required
+                    >
+
+                    <p id="chest-error" class="form-error"></p>
+
+                    <button type="submit" class="btn-primary">
+                        Apri lo scrigno
+                    </button>
+                </form>
+            </div>
+        `;
+
+        ns.openModal(html, true);
+
+        requestAnimationFrame(() => {
+            const form = document.getElementById("form-chest");
+
+            if (!form) return;
+
+            form.addEventListener("submit", event => {
+                event.preventDefault();
+
+                const enteredCodes = [0, 1, 2].map(index =>
+                    document
+                        .getElementById(`chest-code-${index}`)
+                        ?.value.trim().toUpperCase() || ""
+                );
+
+                const correct = CONFIG.codes.every((code, index) =>
+                    enteredCodes[index] === code.toUpperCase()
+                );
+
+                if (!correct) {
+                    const error = document.getElementById("chest-error");
+
+                    if (error) {
+                        error.textContent =
+                            "I codici non sono corretti. Riprova!";
+                    }
+
+                    if (typeof ns.playChime === "function") {
+                        ns.playChime(180, 0.15);
+                    }
+
+                    return;
+                }
+
+                setChestUnlocked(true);
+
+                if (typeof ns.saveState === "function") {
+                    ns.saveState();
+                }
+
+                if (typeof ns.playChime === "function") {
+                    ns.playChime(880, 0.5);
+                }
+
+                showFinalLetter();
+            });
+        });
+    }
+
+    chestButton?.addEventListener("click", openChestModal);
+
+    // --------------------------------------------------
+    // LETTERA FINALE
+    // --------------------------------------------------
+
+    function showFinalLetter() {
+        const letter = CONFIG.finalLetter;
+
+        if (!letter) {
+            console.error("[B612] CONFIG.finalLetter non definita.");
+            return;
+        }
+
+        // Supporta anche una lettera definita direttamente come stringa.
+        if (typeof letter === "string") {
+            ns.openModal(letter, false);
+            return;
+        }
+
+        const paragraphs = Array.isArray(letter.paragraphs)
+            ? letter.paragraphs
+                .map(paragraph => `<p>${escapeHTML(paragraph)}</p>`)
+                .join("")
+            : "";
+
+        const html = `
+            <div class="letter-paper">
+                <h3>${escapeHTML(letter.title || "")}</h3>
+
+                ${paragraphs}
+
+                <p class="letter-signature">
+                    ${escapeHTML(letter.signature || "")}
+                </p>
+            </div>
+        `;
+
+        ns.openModal(html, false);
+    }
+
+    // --------------------------------------------------
+    // RESET PROGRESSI (PRESSIONE 2 SECONDI)
+    // --------------------------------------------------
+
+    let holdTimer = null;
+
+    const HOLD_DURATION = 2000;
+
+    function startHold() {
+        if (!titleBadge || holdTimer) return;
+
+        holdTimer = setTimeout(() => {
+            holdTimer = null;
+
+            const confirmed = window.confirm(
+                "Vuoi davvero azzerare tutti i progressi? " +
+                "Questa operazione non può essere annullata."
+            );
+
+            if (confirmed) {
+                ns.resetState();
+            }
+        }, HOLD_DURATION);
+    }
+
+    function cancelHold() {
+        if (holdTimer) {
+            clearTimeout(holdTimer);
+            holdTimer = null;
+        }
+    }
+
+    if (titleBadge) {
+        titleBadge.addEventListener("pointerdown", event => {
+            if (event.button !== undefined && event.button !== 0) return;
+
+            event.preventDefault();
+            startHold();
+        });
+
+        titleBadge.addEventListener("pointerup", cancelHold);
+        titleBadge.addEventListener("pointerleave", cancelHold);
+        titleBadge.addEventListener("pointercancel", cancelHold);
+
+        titleBadge.addEventListener("contextmenu", event => {
+            event.preventDefault();
+        });
+    }
+
+    // --------------------------------------------------
+    // INIZIALIZZAZIONE
+    // --------------------------------------------------
+
+    ns.renderHub();
+
+    console.log("[B612] App inizializzata correttamente.");
+
+})();
