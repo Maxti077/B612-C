@@ -637,52 +637,95 @@
     // MODALE AGGIUNTA STELLA
     // --------------------------------------------------
 
+
     function openAddStarModal() {
         if (typeof ns.openModal !== "function") return;
 
         const html = `
-            <div class="add-star-modal">
+        <div class="add-star-modal">
+
+            <div class="add-star-header">
+                <button
+                    type="button"
+                    class="add-star-close"
+                    onclick="window.B612.closeModal()"
+                    aria-label="Chiudi"
+                >✕</button>
+
+                <div class="add-star-icon">
+                    <svg viewBox="0 0 48 48" fill="none">
+                        <path d="M24 3L29.5 18.5L45 24L29.5 29.5L24 45L18.5 29.5L3 24L18.5 18.5L24 3Z"
+                            fill="currentColor"/>
+                        <circle cx="37" cy="9" r="2" fill="currentColor"/>
+                        <circle cx="9" cy="38" r="1.5" fill="currentColor"/>
+                    </svg>
+                </div>
+
+                <span class="add-star-eyebrow">IL NOSTRO UNIVERSO</span>
                 <h2>Una nuova stella</h2>
 
-                <p class="modal-subtitle">
-                    Aggiungi un nuovo ricordo alla volta celeste.
+                <p class="add-star-description">
+                    Ogni ricordo merita un posto nel cielo.
+                    Raccontaci il tuo.
                 </p>
+            </div>
 
-                <form id="form-add-star">
-                    <label for="star-date">Data</label>
+            <form id="form-add-star" class="add-star-form">
+
+                <div class="add-star-field">
+                    <label for="star-date">
+                        <span class="field-number">01</span>
+                        Quando è successo?
+                    </label>
                     <input
                         type="date"
                         id="star-date"
                         name="date"
                         required
                     >
+                </div>
 
-                    <label for="star-title">Titolo</label>
+                <div class="add-star-field">
+                    <label for="star-title">
+                        <span class="field-number">02</span>
+                        Dai un nome al ricordo
+                    </label>
                     <input
                         type="text"
                         id="star-title"
                         name="title"
-                        placeholder="Il nome della stella"
+                        placeholder="Es. Una notte speciale..."
                         maxlength="60"
                         required
                     >
+                </div>
 
-                    <label for="star-desc">Descrizione</label>
+                <div class="add-star-field">
+                    <label for="star-desc">
+                        <span class="field-number">03</span>
+                        Racconta la tua storia
+                    </label>
                     <textarea
                         id="star-desc"
                         name="desc"
-                        placeholder="Racconta il tuo ricordo..."
+                        placeholder="Scrivi ciò che vuoi conservare..."
                         maxlength="300"
-                        rows="3"
+                        rows="4"
                         required
                     ></textarea>
+                    <span class="add-star-hint">
+                        Anche le piccole cose possono brillare per sempre.
+                    </span>
+                </div>
 
-                    <button type="submit" class="btn-primary">
-                        Aggiungi stella
-                    </button>
-                </form>
-            </div>
-        `;
+                <button type="submit" class="add-star-submit">
+                    <span>✦</span>
+                    Aggiungi al firmamento
+                </button>
+
+            </form>
+        </div>
+    `;
 
         ns.openModal(html, true);
 
@@ -723,8 +766,8 @@
                     desc
                 };
 
-                if (!Array.isArray(ns.state.customStars)) {
-                    ns.state.customStars = [...(CONFIG.defaultStars || [])];
+                if (!ns.state.customStars) {
+                    ns.state.customStars = [];
                 }
 
                 ns.state.customStars.push(newStar);
@@ -745,6 +788,7 @@
             });
         });
     }
+
 
     btnAddStar?.addEventListener("click", openAddStarModal);
 

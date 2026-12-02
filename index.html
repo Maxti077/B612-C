@@ -693,6 +693,222 @@
             height: 100%;
             touch-action: none;
         }
+
+
+        /* =========================================
+   MODALE NUOVA STELLA
+========================================= */
+
+        .modal-card:has(.add-star-modal) {
+            max-width: 430px;
+            min-height: auto;
+            max-height: 92dvh;
+            padding: 0;
+            overflow-y: auto;
+            justify-content: flex-start;
+            gap: 0;
+            border: 1px solid rgba(243, 198, 105, 0.35);
+            background:
+                radial-gradient(ellipse at 50% 0%,
+                    rgba(79, 104, 170, 0.22),
+                    transparent 65%),
+                linear-gradient(160deg, #121c38, #080d1c 85%);
+            box-shadow:
+                0 25px 80px rgba(0, 0, 0, 0.55),
+                0 0 35px rgba(110, 140, 220, 0.08);
+        }
+
+        .add-star-modal {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .add-star-header {
+            position: relative;
+            text-align: center;
+            padding: 28px 20px 22px;
+            border-bottom: 1px solid rgba(243, 198, 105, 0.15);
+        }
+
+        .add-star-close {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-muted);
+            font-size: 15px;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .add-star-close:hover {
+            color: white;
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .add-star-icon {
+            width: 58px;
+            height: 58px;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gold);
+            border-radius: 50%;
+            background: rgba(243, 198, 105, 0.09);
+            border: 1px solid rgba(243, 198, 105, 0.28);
+            box-shadow: 0 0 28px rgba(243, 198, 105, 0.10);
+        }
+
+        .add-star-icon svg {
+            width: 31px;
+            height: 31px;
+        }
+
+        .add-star-eyebrow {
+            display: block;
+            color: var(--gold);
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.2em;
+            margin-bottom: 8px;
+        }
+
+        .add-star-header h2 {
+            margin: 0;
+            color: #fff3d8;
+            font-family: var(--font-serif);
+            font-size: 1.65rem;
+            font-weight: 500;
+        }
+
+        .add-star-description {
+            max-width: 270px;
+            margin: 9px auto 0;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+
+        .add-star-form {
+            display: flex;
+            flex-direction: column;
+            gap: 19px;
+            padding: 24px 22px 22px;
+        }
+
+        .add-star-field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .add-star-field label {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            color: #eee8dc;
+            font-size: 0.83rem;
+            font-weight: 600;
+        }
+
+        .field-number {
+            color: var(--gold);
+            font-size: 0.67rem;
+            letter-spacing: 0.08em;
+            opacity: 0.8;
+        }
+
+        .add-star-field input,
+        .add-star-field textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 13px 14px;
+            border-radius: 11px;
+            border: 1px solid rgba(151, 185, 255, 0.17);
+            outline: none;
+            background: rgba(3, 7, 18, 0.55);
+            color: var(--text-main);
+            font-family: var(--font-sans);
+            font-size: 0.88rem;
+            color-scheme: dark;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .add-star-field input:focus,
+        .add-star-field textarea:focus {
+            border-color: rgba(243, 198, 105, 0.75);
+            box-shadow: 0 0 0 3px rgba(243, 198, 105, 0.08);
+        }
+
+        .add-star-field input::placeholder,
+        .add-star-field textarea::placeholder {
+            color: rgba(180, 190, 215, 0.4);
+        }
+
+        .add-star-field textarea {
+            resize: vertical;
+            min-height: 105px;
+            line-height: 1.5;
+        }
+
+        .add-star-hint {
+            color: rgba(180, 190, 215, 0.55);
+            font-size: 0.7rem;
+            line-height: 1.4;
+        }
+
+        .add-star-submit {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 15px 16px;
+            margin-top: 2px;
+            border: 1px solid rgba(255, 230, 170, 0.5);
+            border-radius: 12px;
+            background: linear-gradient(135deg, #f5d58d, #d49b35);
+            color: #171323;
+            font-size: 0.9rem;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(212, 155, 53, 0.16);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .add-star-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(212, 155, 53, 0.25);
+        }
+
+        .add-star-submit:active {
+            transform: scale(0.98);
+        }
+
+        .add-star-submit span {
+            font-size: 1.1rem;
+        }
+
+        @media (max-width: 420px) {
+            .add-star-header {
+                padding-top: 24px;
+            }
+
+            .add-star-form {
+                padding: 20px 17px;
+                gap: 17px;
+            }
+
+            .add-star-header h2 {
+                font-size: 1.5rem;
+            }
+        }
     </style>
 </head>
 
