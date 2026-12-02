@@ -307,11 +307,10 @@
     // VERIFICA CODICI E SCRIGNO
     // --------------------------------------------------
 
+
     function openChestModal() {
         if (!allQuestsCompleted() && !isChestUnlocked()) {
-            setFoxDialogue(
-                "Prima devi recuperare tutti e tre i frammenti!"
-            );
+            setFoxDialogue("Prima devi recuperare tutti e tre i frammenti!");
             return;
         }
 
@@ -321,50 +320,117 @@
         }
 
         const html = `
-            <div class="chest-modal">
+        <div class="chest-modal">
+
+            <div class="chest-modal-header">
+                <button
+                    type="button"
+                    class="chest-close"
+                    onclick="window.B612.closeModal()"
+                    aria-label="Chiudi"
+                >✕</button>
+
+                <div class="chest-emblem">
+                    <svg viewBox="0 0 64 64" fill="none">
+                        <path d="M12 27V20C12 9 52 9 52 20V27"
+                            stroke="currentColor" stroke-width="2"/>
+                        <rect x="9" y="25" width="46" height="30" rx="5"
+                            fill="currentColor" fill-opacity=".12"
+                            stroke="currentColor" stroke-width="2"/>
+                        <path d="M9 35H55" stroke="currentColor"
+                            stroke-width="2"/>
+                        <circle cx="32" cy="40" r="6"
+                            stroke="currentColor" stroke-width="2"/>
+                        <path d="M32 46V49" stroke="currentColor"
+                            stroke-width="2"/>
+                        <path d="M32 2L35 10L43 13L35 16L32 24L29 16L21 13L29 10L32 2Z"
+                            fill="currentColor"/>
+                    </svg>
+                </div>
+
+                <span class="chest-eyebrow">IL SEGRETO FINALE</span>
                 <h2>Lo scrigno dei ricordi</h2>
 
-                <p>
-                    Tre frammenti, tre codici.
-                    Riuscirai a ricomporli?
+                <p class="chest-intro">
+                    Hai raccolto tutti i frammenti.
+                    Ora manca soltanto l'ultima combinazione
+                    per scoprire cosa custodisce lo scrigno.
+                </p>
+            </div>
+
+            <form id="form-chest" class="chest-form">
+
+                <div class="chest-instruction">
+                    <span class="chest-instruction-icon">✦</span>
+                    <span>Ricomponi i tre codici nell'ordine corretto</span>
+                </div>
+
+                <div class="chest-code-field">
+                    <div class="chest-code-number">01</div>
+                    <div class="chest-code-content">
+                        <label for="chest-code-0">Primo frammento</label>
+                        <input
+                            type="text"
+                            id="chest-code-0"
+                            placeholder="Inserisci il primo codice"
+                            autocomplete="off"
+                            autocapitalize="characters"
+                            maxlength="20"
+                            required
+                        >
+                    </div>
+                    <span class="chest-code-star">✧</span>
+                </div>
+
+                <div class="chest-code-field">
+                    <div class="chest-code-number">02</div>
+                    <div class="chest-code-content">
+                        <label for="chest-code-1">Secondo frammento</label>
+                        <input
+                            type="text"
+                            id="chest-code-1"
+                            placeholder="Inserisci il secondo codice"
+                            autocomplete="off"
+                            autocapitalize="characters"
+                            maxlength="20"
+                            required
+                        >
+                    </div>
+                    <span class="chest-code-star">✧</span>
+                </div>
+
+                <div class="chest-code-field">
+                    <div class="chest-code-number">03</div>
+                    <div class="chest-code-content">
+                        <label for="chest-code-2">Terzo frammento</label>
+                        <input
+                            type="text"
+                            id="chest-code-2"
+                            placeholder="Inserisci il terzo codice"
+                            autocomplete="off"
+                            autocapitalize="characters"
+                            maxlength="20"
+                            required
+                        >
+                    </div>
+                    <span class="chest-code-star">✧</span>
+                </div>
+
+                <p id="chest-error" class="chest-error" role="alert"></p>
+
+                <button type="submit" class="chest-submit">
+                    <span>✦</span>
+                    Apri lo scrigno
+                    <span>✦</span>
+                </button>
+
+                <p class="chest-footer">
+                    Alcuni tesori meritano di essere scoperti lentamente.
                 </p>
 
-                <form id="form-chest">
-                    <label for="chest-code-0">Primo codice</label>
-                    <input
-                        type="text"
-                        id="chest-code-0"
-                        placeholder="Inserisci il codice"
-                        autocomplete="off"
-                        required
-                    >
-
-                    <label for="chest-code-1">Secondo codice</label>
-                    <input
-                        type="text"
-                        id="chest-code-1"
-                        placeholder="Inserisci il codice"
-                        autocomplete="off"
-                        required
-                    >
-
-                    <label for="chest-code-2">Terzo codice</label>
-                    <input
-                        type="text"
-                        id="chest-code-2"
-                        placeholder="Inserisci il codice"
-                        autocomplete="off"
-                        required
-                    >
-
-                    <p id="chest-error" class="form-error"></p>
-
-                    <button type="submit" class="btn-primary">
-                        Apri lo scrigno
-                    </button>
-                </form>
-            </div>
-        `;
+            </form>
+        </div>
+    `;
 
         ns.openModal(html, true);
 
@@ -411,10 +477,13 @@
                     ns.playChime(880, 0.5);
                 }
 
+                ns.renderHub();
+
                 showFinalLetter();
             });
         });
     }
+
 
     chestButton?.addEventListener("click", openChestModal);
 
