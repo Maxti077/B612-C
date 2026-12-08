@@ -5,7 +5,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport"
         content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <title>Asteroide B-612 — Un Viaggio di Natale</title>
+    <title data-text="interface.pageTitle"></title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
@@ -2410,10 +2410,10 @@
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="var(--gold)">
                     <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z" />
                 </svg>
-                <h1>ASTEROIDE B-612</h1>
+                <h1 data-text="interface.heading"></h1>
             </div>
             <div class="hud-actions">
-                <button class="icon-btn" id="btn-audio" aria-label="Audio">
+                <button class="icon-btn" id="btn-audio" data-text-aria="interface.audio" aria-label="Audio">
                     <svg id="audio-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
@@ -2421,7 +2421,7 @@
                         <line x1="17" y1="9" x2="23" y2="15"></line>
                     </svg>
                 </button>
-                <button class="icon-btn" id="btn-settings" aria-label="Impostazioni">
+                <button class="icon-btn" id="btn-settings" data-text-aria="interface.settings" aria-label="Impostazioni">
 
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
                         stroke-linecap="round" stroke-linejoin="round">
@@ -2561,7 +2561,7 @@
                             stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
                         </svg></div>
-                    <span class="node-label">I. Il Deserto</span>
+                    <span class="node-label" data-text="interface.quest1"></span>
                 </button>
 
                 <button class="quest-node node-2" data-quest="1">
@@ -2575,7 +2575,7 @@
                             <path d="M22 22H2" />
                             <path d="M16 18a4 4 0 0 0-8 0" />
                         </svg></div>
-                    <span class="node-label">II. I Tramonti</span>
+                    <span class="node-label" data-text="interface.quest2"></span>
                 </button>
 
                 <button class="quest-node node-3" data-quest="2">
@@ -2584,7 +2584,7 @@
                             <polygon
                                 points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
                         </svg></div>
-                    <span class="node-label">III. Le Stelle</span>
+                    <span class="node-label" data-text="interface.quest3"></span>
                 </button>
 
                 <button class="chest-btn" id="btn-chest">
@@ -2593,7 +2593,7 @@
                             <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
                             <path d="M7 11V7a5 5 0 0 1 10 0v4" />
                         </svg></div>
-                    <span class="node-label" id="chest-label">Scrigno (0/3)</span>
+                    <span class="node-label" id="chest-label" data-text="interface.chest"></span>
                 </button>
             </div>
             <button class="icon-btn planetarium-entry" id="btn-archive">
@@ -2603,13 +2603,13 @@
                     <circle cx="12" cy="12" r="3"></circle>
                     <path d="M12 3v3 M21 12h-3 M12 21v-3 M3 12h3"></path>
                 </svg>
-                Entra nel Planetario
+                <span data-text="interface.enterPlanetarium"></span>
             </button>
         </section>
 
         <footer class="bottom-hud">
             <div class="inventory-bar">
-                <span class="inv-title">Frammenti</span>
+                <span class="inv-title" data-text="interface.inventory"></span>
                 <div class="slots">
                     <div class="slot" id="slot-0">?</div>
                     <div class="slot" id="slot-1">?</div>
@@ -2631,9 +2631,8 @@
                     <circle cx="50" cy="76" r="4.5" fill="#1b1b24" />
                 </svg>
                 <div class="dialogue-content">
-                    <div class="speaker-name">La Volpe</div>
-                    <p class="dialogue-text" id="fox-dialogue">Benvenuta sull'Asteroide B-612. Esplora i tre luoghi
-                        luminosi per raccogliere i frammenti del codice segreto.</p>
+                    <div class="speaker-name" data-text="interface.speaker"></div>
+                    <p class="dialogue-text" id="fox-dialogue" data-text="interface.initialDialogue"></p>
                 </div>
             </div>
         </footer>
@@ -2651,13 +2650,13 @@
                             <line x1="19" y1="12" x2="5" y2="12" />
                             <polyline points="12 19 5 12 12 5" />
                         </svg>
-                        Asteroide
+                        <span data-text="interface.back"></span>
                     </button>
-                    <span class="degree-pill" id="celestial-coords">AZ 0° · AL 0°</span>
-                    <button class="icon-btn" id="btn-open-add-star">+ Nuova Stella</button>
+                    <span class="degree-pill" id="celestial-coords" data-text="interface.coordinates"></span>
+                    <button class="icon-btn" id="btn-open-add-star"><span data-text="interface.addStar"></span></button>
                 </header>
                 <div style="display:flex; justify-content:center;">
-                    <div class="rotate-hint">Trascina per guardarti intorno nella volta celeste 3D</div>
+                    <div class="rotate-hint" data-text="interface.rotateHint"></div>
                 </div>
             </div>
 
@@ -2673,11 +2672,12 @@
     </div>
 
     <!-- CARICAMENTO MODULI IN SEQUENZA -->
-    <script src="js/config.js"></script>
-    <script src="js/core.js"></script>
-    <script src="js/minigames.js"></script>
-    <script src="js/planetarium.js"></script>
-    <script src="js/app.js"></script>
+    <script src="js/texts.js?v=1"></script>
+    <script src="js/config.js?v=2"></script>
+    <script src="js/core.js?v=2"></script>
+    <script src="js/minigames.js?v=2"></script>
+    <script src="js/planetarium.js?v=2"></script>
+    <script src="js/app.js?v=2"></script>
 </body>
 
 </html>

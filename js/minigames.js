@@ -28,9 +28,9 @@ window.B612 = window.B612 || {};
 
     const drawings = [
       {
-        title: "La pecora malata",
-        prompt: "Mi disegni una pecora?",
-        reply: "No! Questa pecora è già molto malata. Fanne un'altra.",
+        title: ns.TEXTS.sheepGame.sheep1Title,
+        prompt: ns.TEXTS.sheepGame.sheep1Prompt,
+        reply: ns.TEXTS.sheepGame.sheep1Reply,
 
         paths: [
           // Dorso e coda
@@ -122,9 +122,9 @@ window.B612 = window.B612 || {};
       },
 
       {
-        title: "L'ariete",
-        prompt: "Prova a disegnarmene un'altra.",
-        reply: "Lo vedi anche tu che non è una pecora. È un ariete. Ha le corna...",
+        title: ns.TEXTS.sheepGame.sheep2Title,
+        prompt: ns.TEXTS.sheepGame.sheep2Prompt,
+        reply: ns.TEXTS.sheepGame.sheep2Reply,
 
         paths: [
           // Dorso e coda
@@ -233,9 +233,9 @@ window.B612 = window.B612 || {};
       },
 
       {
-        title: "La pecora vecchia",
-        prompt: "Forse questa volta sarà quella giusta...",
-        reply: "Questa è troppo vecchia. Voglio una pecora che viva a lungo.",
+        title: ns.TEXTS.sheepGame.sheep3Title,
+        prompt: ns.TEXTS.sheepGame.sheep3Prompt,
+        reply: ns.TEXTS.sheepGame.sheep3Reply,
 
         paths: [
           // Coda
@@ -353,7 +353,7 @@ window.B612 = window.B612 || {};
         <div class="sheep-game">
 
             <header class="modal-header">
-                <h2 class="modal-title">I. Il Deserto</h2>
+                <h2 class="modal-title">${ns.escapeText(ns.TEXTS.sheepGame.title)}</h2>
 
                 <button class="close-btn"
                     onclick="window.B612.closeModal()">
@@ -363,7 +363,7 @@ window.B612 = window.B612 || {};
 
             <div class="sheep-intro">
                 <span class="sheep-eyebrow">
-                    Il piccolo principe
+                    ${ns.escapeText(ns.TEXTS.sheepGame.eyebrow)}
                 </span>
 
                 <p id="sheep-prompt"></p>
@@ -380,16 +380,16 @@ window.B612 = window.B612 || {};
             </div>
 
             <div id="sheep-feedback">
-                Segui la traccia con il dito.
+                ${ns.escapeText(ns.TEXTS.sheepGame.initialInstruction)}
             </div>
 
             <div id="sheep-controls">
                 <button class="btn-secondary" id="sheep-clear">
-                    Cancella
+                    ${ns.escapeText(ns.TEXTS.sheepGame.clear)}
                 </button>
 
                 <button class="btn-primary" id="sheep-submit">
-                    Consegna disegno
+                    ${ns.escapeText(ns.TEXTS.sheepGame.submit)}
                 </button>
             </div>
 
@@ -716,7 +716,7 @@ window.B612 = window.B612 || {};
         message || drawings[step].prompt;
 
       feedback.textContent =
-        "Segui la traccia tratteggiata.";
+        ns.TEXTS.sheepGame.instruction;
 
       feedback.className = "";
 
@@ -746,7 +746,7 @@ window.B612 = window.B612 || {};
       currentStroke = null;
 
       feedback.textContent =
-        "Riprova a seguire la traccia.";
+        ns.TEXTS.sheepGame.retry;
 
       feedback.className = "";
 
@@ -766,14 +766,12 @@ window.B612 = window.B612 || {};
         if (result.coverage < SETTINGS.minCoverage) {
 
           feedback.textContent =
-            "Manca ancora qualche parte del disegno. " +
-            "Completa la traccia!";
+            ns.TEXTS.sheepGame.missing;
 
         } else {
 
           feedback.textContent =
-            "Cerca di seguire meglio le linee " +
-            "tratteggiate.";
+            ns.TEXTS.sheepGame.accuracy;
         }
 
         ns.playChime(220, 0.15);
@@ -802,8 +800,7 @@ window.B612 = window.B612 || {};
     function showBox() {
 
       prompt.textContent =
-        "Questa è soltanto la sua cassetta. " +
-        "La pecora che volevi sta dentro.";
+        ns.TEXTS.sheepGame.boxDialogue;
 
       document.querySelectorAll(".sheep-step")
         .forEach(element => {
@@ -850,7 +847,7 @@ window.B612 = window.B612 || {};
             </svg>
 
                 <span>
-                    Tocca la cassetta per guardare dentro
+                    ${ns.escapeText(ns.TEXTS.sheepGame.boxInstruction)}
                 </span>
 
             </button>
@@ -863,12 +860,12 @@ window.B612 = window.B612 || {};
         unlockFragment(0);
 
         prompt.textContent =
-          "È proprio così che la volevo!";
+          ns.TEXTS.sheepGame.completed;
 
         stage.innerHTML = `
                 <div class="sheep-reward">
 
-                    <span>Hai trovato il Frammento #1</span>
+                    <span>${ns.escapeText(ns.TEXTS.sheepGame.reward)}</span>
 
                     <strong>${ns.CONFIG.codes[0]}</strong>
 
@@ -879,7 +876,7 @@ window.B612 = window.B612 || {};
                 <button class="btn-primary"
                     onclick="window.B612.closeModal()">
 
-                    Raccogli e torna all'Asteroide
+                    ${ns.escapeText(ns.TEXTS.sheepGame.collect)}
 
                 </button>
             `;
@@ -1168,7 +1165,7 @@ window.B612 = window.B612 || {};
             <header class="modal-header">
 
                 <h2 class="modal-title">
-                    II. I Tramonti
+                    ${ns.escapeText(ns.TEXTS.sunsetGame.title)}
                 </h2>
 
                 <button class="close-btn" id="sunset-close">
@@ -1180,7 +1177,7 @@ window.B612 = window.B612 || {};
             <div class="sunset-intro">
 
                 <span class="sunset-eyebrow">
-                    Il piccolo principe
+                    ${ns.escapeText(ns.TEXTS.sunsetGame.eyebrow)}
                 </span>
 
                 <p id="sunset-prompt"></p>
@@ -1333,10 +1330,10 @@ window.B612 = window.B612 || {};
 
                     <div class="sunset-timing-header">
 
-                        <span>Il ciclo del sole</span>
+                        <span>${ns.escapeText(ns.TEXTS.sunsetGame.cycle)}</span>
 
                         <span id="sunset-phase-label">
-                            Alba
+                            ${ns.escapeText(ns.TEXTS.sunsetGame.dawn)}
                         </span>
 
                     </div>
@@ -1351,11 +1348,11 @@ window.B612 = window.B612 || {};
 
                     <div class="sunset-timing-labels">
 
-                        <span>Alba</span>
-                        <span>Giorno</span>
-                        <span>Tramonto</span>
-                        <span>Notte</span>
-                        <span>Alba</span>
+                        <span>${ns.escapeText(ns.TEXTS.sunsetGame.dawn)}</span>
+                        <span>${ns.escapeText(ns.TEXTS.sunsetGame.day)}</span>
+                        <span>${ns.escapeText(ns.TEXTS.sunsetGame.sunset)}</span>
+                        <span>${ns.escapeText(ns.TEXTS.sunsetGame.night)}</span>
+                        <span>${ns.escapeText(ns.TEXTS.sunsetGame.dawn)}</span>
 
                     </div>
 
@@ -1371,7 +1368,7 @@ window.B612 = window.B612 || {};
 
                 <button class="btn-primary"
                     id="sunset-action">
-                    Inizia
+                    ${ns.escapeText(ns.TEXTS.sunsetGame.start)}
                 </button>
 
             </div>
@@ -2438,19 +2435,19 @@ window.B612 = window.B612 || {};
 
       if (progress < 0.10 || progress >= 0.90) {
 
-        phaseLabel.textContent = "Alba";
+        phaseLabel.textContent = ns.TEXTS.sunsetGame.dawn;
 
       } else if (progress < 0.40) {
 
-        phaseLabel.textContent = "Giorno";
+        phaseLabel.textContent = ns.TEXTS.sunsetGame.day;
 
       } else if (progress < 0.60) {
 
-        phaseLabel.textContent = "Tramonto";
+        phaseLabel.textContent = ns.TEXTS.sunsetGame.sunset;
 
       } else {
 
-        phaseLabel.textContent = "Notte";
+        phaseLabel.textContent = ns.TEXTS.sunsetGame.night;
       }
     }
 
@@ -2491,14 +2488,14 @@ window.B612 = window.B612 || {};
       );
 
       prompt.textContent =
-        `Tramonto ${step + 1} di ${sunsets.length}`;
+        ns.TEXTS.sunsetGame.progress.replace("{current}", step + 1).replace("{total}", sunsets.length);
 
       feedback.textContent =
-        "Ferma l'indicatore all'interno della zona dorata.";
+        ns.TEXTS.sunsetGame.instruction;
 
       feedback.className = "";
 
-      action.textContent = "Inizia il tramonto";
+      action.textContent = ns.TEXTS.sunsetGame.startSunset;
 
       indicators.forEach((element, index) => {
 
@@ -2588,10 +2585,10 @@ window.B612 = window.B612 || {};
         "sunset-track-error"
       );
 
-      action.textContent = "Ferma il sole";
+      action.textContent = ns.TEXTS.sunsetGame.stop;
 
       feedback.textContent =
-        "Aspetta il momento giusto...";
+        ns.TEXTS.sunsetGame.waiting;
 
       feedback.className = "";
 
@@ -2650,8 +2647,8 @@ window.B612 = window.B612 || {};
 
       feedback.textContent =
         progress < SETTINGS.target
-          ? "Troppo presto!"
-          : "Troppo tardi! Aspetta il prossimo tramonto.";
+          ? ns.TEXTS.sunsetGame.early
+          : ns.TEXTS.sunsetGame.late;
 
       ns.playChime(220, 0.12);
 
@@ -2664,7 +2661,7 @@ window.B612 = window.B612 || {};
         feedback.className = "";
 
         feedback.textContent =
-          "Aspetta il momento giusto...";
+          ns.TEXTS.sunsetGame.waiting;
 
       }, 1200);
 
@@ -2688,7 +2685,7 @@ window.B612 = window.B612 || {};
       feedback.className = "sunset-success";
 
       feedback.textContent =
-        "Un tramonto perfetto!";
+        ns.TEXTS.sunsetGame.success;
 
       prompt.textContent =
         sunsets[step].quote;
@@ -2702,8 +2699,8 @@ window.B612 = window.B612 || {};
         step === sunsets.length - 1;
 
       action.textContent = isLast
-        ? "Rivela il frammento"
-        : "Sposta la sedia";
+        ? ns.TEXTS.sunsetGame.reveal
+        : ns.TEXTS.sunsetGame.next;
     }
 
     // ==================================================
@@ -2722,7 +2719,7 @@ window.B612 = window.B612 || {};
       status = "finished";
 
       prompt.textContent =
-        "Anche il sole tramonta, ma i ricordi restano.";
+        ns.TEXTS.sunsetGame.completed;
 
       feedback.textContent = "";
       feedback.className = "";
@@ -2741,7 +2738,7 @@ window.B612 = window.B612 || {};
                 </span>
 
                 <span>
-                    Hai trovato il Frammento #2
+                    ${ns.escapeText(ns.TEXTS.sunsetGame.reward)}
                 </span>
 
                 <strong>
@@ -2755,7 +2752,7 @@ window.B612 = window.B612 || {};
             <button class="btn-primary"
                 id="sunset-finish">
 
-                Raccogli e torna all'Asteroide
+                ${ns.escapeText(ns.TEXTS.sunsetGame.collect)}
 
             </button>
         `;
@@ -3152,12 +3149,12 @@ window.B612 = window.B612 || {};
             <header class="modal-header">
 
                 <h2 class="modal-title">
-                    III. La Costellazione
+                    ${ns.escapeText(ns.TEXTS.starsGame.title)}
                 </h2>
 
                 <button class="close-btn"
                     id="stars-close"
-                    aria-label="Chiudi">
+                    aria-label="${ns.escapeText(ns.TEXTS.starsGame.close)}">
                     ✕
                 </button>
 
@@ -3166,11 +3163,11 @@ window.B612 = window.B612 || {};
             <div class="stars-intro">
 
                 <span class="stars-eyebrow">
-                    Il piccolo principe
+                    ${ns.escapeText(ns.TEXTS.starsGame.eyebrow)}
                 </span>
 
                 <p id="stars-prompt">
-                    Ogni stella custodisce un piccolo segreto.
+                    ${ns.escapeText(ns.TEXTS.starsGame.introduction)}
                 </p>
 
             </div>
@@ -3256,7 +3253,7 @@ window.B612 = window.B612 || {};
             <div id="stars-feedback"
                 aria-live="polite">
 
-                Unisci le stelle seguendo i numeri.
+                ${ns.escapeText(ns.TEXTS.starsGame.instruction)}
 
             </div>
 
@@ -3264,8 +3261,7 @@ window.B612 = window.B612 || {};
 
                 <span class="stars-instruction">
 
-                    Tocca o trascina il dito
-                    da una stella all'altra.
+                    ${ns.escapeText(ns.TEXTS.starsGame.gesture)}
 
                 </span>
 
@@ -3749,7 +3745,7 @@ window.B612 = window.B612 || {};
       currentLines.innerHTML = "";
 
       feedback.textContent =
-        "Unisci le stelle seguendo i numeri.";
+        ns.TEXTS.starsGame.instruction;
 
       feedback.className = "";
 
@@ -3833,7 +3829,7 @@ window.B612 = window.B612 || {};
       feedback.className = "stars-error";
 
       feedback.textContent =
-        "Segui l'ordine dei numeri.";
+        ns.TEXTS.starsGame.error;
 
       ns.playChime(220, 0.1);
 
@@ -3846,7 +3842,7 @@ window.B612 = window.B612 || {};
         feedback.className = "";
 
         feedback.textContent =
-          "Unisci le stelle seguendo i numeri.";
+          ns.TEXTS.starsGame.instruction;
 
       }, 850);
     }
@@ -3883,7 +3879,7 @@ window.B612 = window.B612 || {};
       feedback.className = "";
 
       feedback.textContent =
-        "Unisci le stelle seguendo i numeri.";
+        ns.TEXTS.starsGame.instruction;
 
       updateCurrentDrawing();
 
@@ -3935,7 +3931,7 @@ window.B612 = window.B612 || {};
       feedback.className = "stars-success";
 
       feedback.textContent =
-        "Una nuova costellazione si è accesa.";
+        ns.TEXTS.starsGame.blockCompleted;
 
       ns.playChime(880, 0.3);
 
@@ -4364,19 +4360,19 @@ window.B612 = window.B612 || {};
       drawFinalDetails();
 
       prompt.textContent =
-        "La nostra costellazione.";
+        ns.TEXTS.starsGame.completed;
 
       feedback.className =
         "stars-final-quote";
 
       feedback.textContent =
-        "L'essenziale è invisibile agli occhi.";
+        ns.TEXTS.starsGame.finalQuote;
 
       controls.innerHTML = `
             <button class="btn-primary"
                 id="stars-reveal">
 
-                Rivela il frammento
+                ${ns.escapeText(ns.TEXTS.starsGame.reveal)}
 
             </button>
         `;
@@ -4398,7 +4394,7 @@ window.B612 = window.B612 || {};
       status = "reward";
 
       prompt.textContent =
-        "Ci sono stelle che brillano solo per noi.";
+        ns.TEXTS.starsGame.rewardDialogue;
 
       feedback.className = "";
       feedback.textContent = "";
@@ -4413,7 +4409,7 @@ window.B612 = window.B612 || {};
 
                 <span class="stars-reward-label">
 
-                    Hai trovato il Frammento #3
+                    ${ns.escapeText(ns.TEXTS.starsGame.reward)}
 
                 </span>
 
@@ -4428,7 +4424,7 @@ window.B612 = window.B612 || {};
             <button class="btn-primary"
                 id="stars-finish">
 
-                Raccogli e torna all'Asteroide
+                ${ns.escapeText(ns.TEXTS.starsGame.collect)}
 
             </button>
 

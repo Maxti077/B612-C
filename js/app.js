@@ -135,13 +135,13 @@
                 slot.textContent = value;
                 slot.setAttribute(
                     "aria-label",
-                    `Codice ${index + 1} ottenuto`
+                    ns.TEXTS.hub.codeObtained.replace("{number}", index + 1)
                 );
             } else {
                 slot.textContent = "?";
                 slot.setAttribute(
                     "aria-label",
-                    `Codice ${index + 1} mancante`
+                    ns.TEXTS.hub.codeMissing.replace("{number}", index + 1)
                 );
             }
         });
@@ -173,8 +173,8 @@
             node.setAttribute(
                 "aria-label",
                 completed
-                    ? `Missione ${index + 1} completata`
-                    : `Missione ${index + 1}`
+                    ? ns.TEXTS.hub.questCompleted.replace("{number}", index + 1)
+                    : ns.TEXTS.hub.quest.replace("{number}", index + 1)
             );
         });
     }
@@ -205,16 +205,16 @@
         chestButton.setAttribute(
             "aria-label",
             unlocked
-                ? "Apri lo scrigno"
+                ? ns.TEXTS.hub.chestOpen
                 : ready
-                    ? "Inserisci i tre codici"
-                    : "Completa tutte le missioni per sbloccare lo scrigno"
+                    ? ns.TEXTS.hub.chestReady
+                    : ns.TEXTS.hub.chestLocked
         );
 
         if (chestLabel) {
             chestLabel.textContent = unlocked
-                ? "Scrigno aperto"
-                : `Scrigno (${completedCount}/3)`;
+                ? ns.TEXTS.hub.chestOpened
+                : ns.TEXTS.hub.chestProgress.replace("{count}", completedCount);
         }
     }
 
@@ -238,18 +238,18 @@
         }
 
         if (planetariumUnlocked) {
-            setFoxDialogue("Il firmamento dei vostri ricordi ti aspetta...");
+            setFoxDialogue(ns.TEXTS.hub.unlocked);
         } else if (allQuestsCompleted()) {
-            setFoxDialogue("Hai raccolto tutti i frammenti! Ora prova ad aprire lo scrigno.");
+            setFoxDialogue(ns.TEXTS.hub.allCompleted);
         } else {
             const completed = CONFIG.codes.filter((_, index) =>
                 isQuestCompleted(index)
             ).length;
 
             if (completed === 0) {
-                setFoxDialogue("Ci sono ancora tanti ricordi da scoprire. Ti aiuterò a ritrovarli.");
+                setFoxDialogue(ns.TEXTS.hub.welcome);
             } else {
-                setFoxDialogue(`Hai recuperato ${completed} frammenti su 3. Continua così!`);
+                setFoxDialogue(ns.TEXTS.hub.progress.replace("{count}", completed));
             }
         }
     };
@@ -267,8 +267,7 @@
     function openQuest(index) {
         if (isQuestCompleted(index)) {
             setFoxDialogue(
-                "Questo ricordo lo hai già recuperato. " +
-                "Prova a cercarne un altro!"
+                ns.TEXTS.hub.alreadyCompleted
             );
             return;
         }
@@ -306,7 +305,7 @@
 
     function openChestModal() {
         if (!allQuestsCompleted() && !isChestUnlocked()) {
-            setFoxDialogue("Prima devi recuperare tutti e tre i frammenti!");
+            setFoxDialogue(ns.TEXTS.hub.needFragments);
             return;
         }
 
@@ -323,7 +322,7 @@
                     type="button"
                     class="chest-close"
                     onclick="window.B612.closeModal()"
-                    aria-label="Chiudi"
+                    aria-label="${ns.escapeText(ns.TEXTS.chest.close)}"
                 >✕</button>
 
                 <div class="chest-emblem">
@@ -344,13 +343,11 @@
                     </svg>
                 </div>
 
-                <span class="chest-eyebrow">IL SEGRETO FINALE</span>
-                <h2>Lo scrigno dei ricordi</h2>
+                <span class="chest-eyebrow">${ns.escapeText(ns.TEXTS.chest.eyebrow)}</span>
+                <h2>${ns.escapeText(ns.TEXTS.chest.title)}</h2>
 
                 <p class="chest-intro">
-                    Hai raccolto tutti i frammenti.
-                    Ora manca soltanto l'ultima combinazione
-                    per scoprire cosa custodisce lo scrigno.
+                    ${ns.escapeText(ns.TEXTS.chest.introduction)}
                 </p>
             </div>
 
@@ -358,17 +355,17 @@
 
                 <div class="chest-instruction">
                     <span class="chest-instruction-icon">✦</span>
-                    <span>Ricomponi i tre codici nell'ordine corretto</span>
+                    <span>${ns.escapeText(ns.TEXTS.chest.instruction)}</span>
                 </div>
 
                 <div class="chest-code-field">
                     <div class="chest-code-number">01</div>
                     <div class="chest-code-content">
-                        <label for="chest-code-0">Primo frammento</label>
+                        <label for="chest-code-0">${ns.escapeText(ns.TEXTS.chest.first)}</label>
                         <input
                             type="text"
                             id="chest-code-0"
-                            placeholder="Inserisci il primo codice"
+                            placeholder="${ns.escapeText(ns.TEXTS.chest.firstPlaceholder)}"
                             autocomplete="off"
                             autocapitalize="characters"
                             maxlength="20"
@@ -381,11 +378,11 @@
                 <div class="chest-code-field">
                     <div class="chest-code-number">02</div>
                     <div class="chest-code-content">
-                        <label for="chest-code-1">Secondo frammento</label>
+                        <label for="chest-code-1">${ns.escapeText(ns.TEXTS.chest.second)}</label>
                         <input
                             type="text"
                             id="chest-code-1"
-                            placeholder="Inserisci il secondo codice"
+                            placeholder="${ns.escapeText(ns.TEXTS.chest.secondPlaceholder)}"
                             autocomplete="off"
                             autocapitalize="characters"
                             maxlength="20"
@@ -398,11 +395,11 @@
                 <div class="chest-code-field">
                     <div class="chest-code-number">03</div>
                     <div class="chest-code-content">
-                        <label for="chest-code-2">Terzo frammento</label>
+                        <label for="chest-code-2">${ns.escapeText(ns.TEXTS.chest.third)}</label>
                         <input
                             type="text"
                             id="chest-code-2"
-                            placeholder="Inserisci il terzo codice"
+                            placeholder="${ns.escapeText(ns.TEXTS.chest.thirdPlaceholder)}"
                             autocomplete="off"
                             autocapitalize="characters"
                             maxlength="20"
@@ -416,12 +413,12 @@
 
                 <button type="submit" class="chest-submit">
                     <span>✦</span>
-                    Apri lo scrigno
+                    ${ns.escapeText(ns.TEXTS.hub.chestOpen)}
                     <span>✦</span>
                 </button>
 
                 <p class="chest-footer">
-                    Alcuni tesori meritano di essere scoperti lentamente.
+                    ${ns.escapeText(ns.TEXTS.chest.footer)}
                 </p>
 
             </form>
@@ -453,7 +450,7 @@
 
                     if (error) {
                         error.textContent =
-                            "I codici non sono corretti. Riprova!";
+                            ns.TEXTS.chest.error;
                     }
 
                     if (typeof ns.playChime === "function") {
@@ -537,8 +534,7 @@
             holdTimer = null;
 
             const confirmed = window.confirm(
-                "Vuoi davvero azzerare tutti i progressi? " +
-                "Questa operazione non può essere annullata."
+                ns.TEXTS.settings.holdConfirm
             );
 
             if (confirmed) {
@@ -581,7 +577,7 @@
         <div class="settings-modal">
 
             <header class="modal-header">
-                <h2 class="modal-title">Impostazioni</h2>
+                <h2 class="modal-title">${ns.escapeText(ns.TEXTS.settings.title)}</h2>
 
                 <button class="close-btn"
                     onclick="window.B612.closeModal()">
@@ -594,36 +590,34 @@
                 <span class="settings-symbol">⚙</span>
 
                 <span class="settings-eyebrow">
-                    Asteroide B-612
+                    ${ns.escapeText(ns.TEXTS.settings.eyebrow)}
                 </span>
 
                 <p>
-                    Gestisci i tuoi progressi e i tuoi ricordi.
+                    ${ns.escapeText(ns.TEXTS.settings.introduction)}
                 </p>
 
             </div>
 
             <div class="settings-danger-zone">
 
-                <h3>Ripristina il viaggio</h3>
+                <h3>${ns.escapeText(ns.TEXTS.settings.resetTitle)}</h3>
 
                 <p>
-                    Elimina i progressi, i frammenti raccolti
-                    e le stelle aggiunte, tornando all'inizio
-                    dell'avventura.
+                    ${ns.escapeText(ns.TEXTS.settings.resetDescription)}
                 </p>
 
                 <button class="settings-reset-btn"
                     id="btn-reset-data">
 
-                    Cancella tutti i dati
+                    ${ns.escapeText(ns.TEXTS.settings.resetButton)}
 
                 </button>
 
             </div>
 
             <div class="settings-footer">
-                Ogni viaggio ha un nuovo inizio.
+                ${ns.escapeText(ns.TEXTS.settings.footer)}
             </div>
 
         </div>
@@ -640,7 +634,7 @@
         <div class="settings-modal">
 
             <header class="modal-header">
-                <h2 class="modal-title">Conferma ripristino</h2>
+                <h2 class="modal-title">${ns.escapeText(ns.TEXTS.settings.confirmTitle)}</h2>
 
                 <button class="close-btn"
                     onclick="window.B612.closeModal()">
@@ -652,11 +646,10 @@
 
                 <span class="settings-symbol">↺</span>
 
-                <h3>Vuoi ricominciare il viaggio?</h3>
+                <h3>${ns.escapeText(ns.TEXTS.settings.confirmQuestion)}</h3>
 
                 <p>
-                    Tutti i progressi e i ricordi aggiunti
-                    verranno cancellati definitivamente.
+                    ${ns.escapeText(ns.TEXTS.settings.confirmDescription)}
                 </p>
 
             </div>
@@ -665,12 +658,12 @@
 
                 <button class="btn-secondary"
                     id="btn-cancel-reset">
-                    Annulla
+                    ${ns.escapeText(ns.TEXTS.settings.cancel)}
                 </button>
 
                 <button class="settings-reset-btn"
                     id="btn-confirm-reset">
-                    Cancella tutto
+                    ${ns.escapeText(ns.TEXTS.settings.confirm)}
                 </button>
 
             </div>

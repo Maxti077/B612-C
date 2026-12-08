@@ -78,7 +78,7 @@
     }
 
     function getStarName(star) {
-        return star.title || "Stella";
+        return star.title || ns.TEXTS.planetarium.fallback;
     }
 
     // --------------------------------------------------
@@ -662,7 +662,7 @@
                     type="button"
                     class="add-star-close"
                     onclick="window.B612.closeModal()"
-                    aria-label="Chiudi"
+                    aria-label="${ns.escapeText(ns.TEXTS.planetarium.close)}"
                 >✕</button>
 
                 <div class="add-star-icon">
@@ -674,12 +674,11 @@
                     </svg>
                 </div>
 
-                <span class="add-star-eyebrow">IL NOSTRO UNIVERSO</span>
-                <h2>Una nuova stella</h2>
+                <span class="add-star-eyebrow">${ns.escapeText(ns.TEXTS.planetarium.eyebrow)}</span>
+                <h2>${ns.escapeText(ns.TEXTS.planetarium.title)}</h2>
 
                 <p class="add-star-description">
-                    Ogni ricordo merita un posto nel cielo.
-                    Raccontaci il tuo.
+                    ${ns.escapeText(ns.TEXTS.planetarium.introduction)}
                 </p>
             </div>
 
@@ -688,7 +687,7 @@
                 <div class="add-star-field">
                     <label for="star-date">
                         <span class="field-number">01</span>
-                        Quando è successo?
+                        ${ns.escapeText(ns.TEXTS.planetarium.dateQuestion)}
                     </label>
                     <input
                         type="date"
@@ -701,13 +700,13 @@
                 <div class="add-star-field">
                     <label for="star-title">
                         <span class="field-number">02</span>
-                        Dai un nome al ricordo
+                        ${ns.escapeText(ns.TEXTS.planetarium.titleQuestion)}
                     </label>
                     <input
                         type="text"
                         id="star-title"
                         name="title"
-                        placeholder="Es. Una notte speciale..."
+                        placeholder="${ns.escapeText(ns.TEXTS.planetarium.titlePlaceholder)}"
                         maxlength="60"
                         required
                     >
@@ -716,24 +715,24 @@
                 <div class="add-star-field">
                     <label for="star-desc">
                         <span class="field-number">03</span>
-                        Racconta la tua storia
+                        ${ns.escapeText(ns.TEXTS.planetarium.descriptionQuestion)}
                     </label>
                     <textarea
                         id="star-desc"
                         name="desc"
-                        placeholder="Scrivi ciò che vuoi conservare..."
+                        placeholder="${ns.escapeText(ns.TEXTS.planetarium.descriptionPlaceholder)}"
                         maxlength="300"
                         rows="4"
                         required
                     ></textarea>
                     <span class="add-star-hint">
-                        Anche le piccole cose possono brillare per sempre.
+                        ${ns.escapeText(ns.TEXTS.planetarium.hint)}
                     </span>
                 </div>
 
                 <button type="submit" class="add-star-submit">
                     <span>✦</span>
-                    Aggiungi al firmamento
+                    ${ns.escapeText(ns.TEXTS.planetarium.submit)}
                 </button>
 
             </form>

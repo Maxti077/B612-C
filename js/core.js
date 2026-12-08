@@ -13,6 +13,14 @@ window.B612 = window.B612 || {};
         ns.state.customStars = [...ns.CONFIG.defaultStars];
     }
 
+    // Aggiorna i ricordi predefiniti senza cancellare quelli aggiunti.
+    const defaultsById = new Map(ns.CONFIG.defaultStars.map(star => [star.id, star]));
+    ns.state.customStars = ns.state.customStars.map(star => {
+        const initial = defaultsById.get(star.id);
+        return initial ? { ...star, rawDate: initial.rawDate, dateLabel: initial.dateLabel,
+            title: initial.title, desc: initial.desc } : star;
+    });
+
     ns.saveState = function () {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(ns.state));
         if (typeof ns.renderHub === "function") ns.renderHub();
