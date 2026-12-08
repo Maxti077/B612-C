@@ -1171,17 +1171,20 @@
             }
         }
 
-        /* Schermata dopo l'apertura dello scrigno */
+        /* SCHERMATA DOPO L'APERTURA DELLO SCRIGNO */
 
         .planetarium-entry {
             display: none;
         }
 
-        #app.planetarium-unlocked .top-hud,
-        #app.planetarium-unlocked .asteroid-wrap,
-        #app.planetarium-unlocked .bottom-hud {
+        /* Nasconde le missioni e l'inventario */
+
+        #app.planetarium-unlocked .quest-node,
+        #app.planetarium-unlocked .inventory-bar {
             display: none !important;
         }
+
+        /* Mantiene l'asteroide al centro */
 
         #app.planetarium-unlocked .hub-stage {
             flex: 1;
@@ -1190,40 +1193,68 @@
             justify-content: center;
         }
 
+        /* Pulsante centrale del planetario */
+
         #app.planetarium-unlocked .planetarium-entry {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 5;
+
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 12px;
+            gap: 10px;
 
-            padding: 20px 30px;
-            min-height: 64px;
+            width: max-content;
+            max-width: 90%;
+            min-height: 54px;
+            padding: 14px 20px;
 
             font-family: var(--font-serif);
-            font-size: 1rem;
-            letter-spacing: 0.04em;
+            font-size: 0.85rem;
+            letter-spacing: 0.03em;
 
-            color: #0b1021;
-            background: linear-gradient(135deg, #ffe5a6, #d49b35);
-            border: 1px solid #fff0bc;
-            border-radius: 18px;
+            color: var(--gold);
+            background: rgba(10, 15, 33, 0.88);
+            border: 1.5px solid var(--gold);
+            border-radius: 16px;
+            backdrop-filter: blur(12px);
 
             box-shadow:
-                0 0 25px rgba(243, 198, 105, 0.35),
-                0 0 70px rgba(243, 198, 105, 0.15);
+                0 0 20px rgba(243, 198, 105, 0.4),
+                0 0 45px rgba(243, 198, 105, 0.15);
 
             animation: planetariumAppear 1s ease both;
         }
 
+        #app.planetarium-unlocked .planetarium-entry:active {
+            transform: translate(-50%, -50%) scale(0.95);
+        }
+
+        /* Scrigno dopo lo sblocco */
+
+        #app.planetarium-unlocked .chest-orb {
+            background: radial-gradient(circle at 30% 30%, #f3c669, #9e6b18);
+
+            border-color: var(--gold);
+            color: #0b1021;
+            box-shadow: 0 0 18px var(--gold-dim);
+            animation: none;
+        }
+
+        /* Animazione di comparsa */
+
         @keyframes planetariumAppear {
             from {
                 opacity: 0;
-                transform: scale(0.8);
+                transform: translate(-50%, -50%) scale(0.8);
             }
 
             to {
                 opacity: 1;
-                transform: scale(1);
+                transform: translate(-50%, -50%) scale(1);
             }
         }
     </style>
