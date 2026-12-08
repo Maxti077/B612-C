@@ -1591,6 +1591,741 @@
             text-align: center;
             opacity: 0.6;
         }
+
+        /* ==========================================
+   MINIGIOCO II - I TRAMONTI
+   ========================================== */
+
+        .sunset-game {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            flex: 1;
+        }
+
+        /* INTRODUZIONE */
+
+        .sunset-intro {
+            text-align: center;
+        }
+
+        .sunset-eyebrow {
+            color: var(--gold);
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            touch-action: manipulation;
+        }
+
+        #sunset-prompt {
+            margin: 12px 0 0;
+            color: var(--text-muted);
+            font-size: 0.88rem;
+            line-height: 1.7;
+        }
+
+        /* INDICATORI DELLE FASI */
+
+        .sunset-progress {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .sunset-step {
+            width: 32px;
+            height: 4px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .sunset-step.active {
+            background: var(--gold);
+            box-shadow: 0 0 10px var(--gold-glow);
+        }
+
+        .sunset-step.completed {
+            background: #d3b16d;
+        }
+
+        /* AREA DI GIOCO */
+
+        #sunset-stage {
+            flex: 1;
+
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 24px;
+        }
+
+        /* PAESAGGIO */
+
+        .sunset-game .sunset-scene {
+            position: relative;
+
+            width: 100%;
+            height: auto;
+            aspect-ratio: 360 / 245;
+
+            border: 1px solid var(--gold-dim);
+            border-radius: 16px;
+
+            overflow: hidden;
+
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+        }
+
+        .sunset-game .sunset-scene svg {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* BARRA DEL MINIGIOCO */
+
+        .sunset-timing {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+
+            padding: 16px 12px;
+
+            background: rgba(255, 255, 255, 0.025);
+            border: 1px solid var(--gold-dim);
+            border-radius: 14px;
+        }
+
+        .sunset-timing-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            color: var(--text-muted);
+            font-size: 0.72rem;
+        }
+
+        #sunset-phase-label {
+            color: var(--gold);
+            font-weight: 600;
+        }
+
+        /* TRACCIA DELLA BARRA */
+
+        #sunset-track {
+            position: relative;
+
+            width: 100%;
+            height: 24px;
+
+            margin: 5px 0;
+
+            background: linear-gradient(90deg,
+                    #cf8481 0%,
+                    #6e9ec4 25%,
+                    #b97565 50%,
+                    #161e3a 75%,
+                    #cf8481 100%);
+
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 6px;
+
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        /* ZONA BERSAGLIO */
+
+        #sunset-target-zone {
+            position: absolute;
+
+            top: 0;
+            bottom: 0;
+
+            background: linear-gradient(180deg,
+                    #ffe5a3,
+                    #d3a64c);
+
+            border: 1px solid #fff0c4;
+            border-radius: 3px;
+
+            box-shadow:
+                0 0 8px rgba(243, 198, 105, 0.65),
+                inset 0 0 6px rgba(255, 255, 255, 0.3);
+        }
+
+        /* INDICATORE MOBILE */
+
+        #sunset-indicator {
+            position: absolute;
+
+            top: -6px;
+            bottom: -6px;
+            left: 0;
+
+            width: 4px;
+
+            transform: translateX(-50%);
+
+            background: #fffaf0;
+            border-radius: 3px;
+
+            box-shadow:
+                0 0 6px #ffffff,
+                0 0 12px rgba(255, 255, 255, 0.4);
+
+            z-index: 3;
+        }
+
+        /* Piccole punte dell'indicatore */
+
+        #sunset-indicator::before,
+        #sunset-indicator::after {
+            content: "";
+
+            position: absolute;
+            left: 50%;
+
+            transform: translateX(-50%);
+
+            width: 0;
+            height: 0;
+
+            border-left: 5px solid transparent;
+            border-right: 5px solid transparent;
+        }
+
+        #sunset-indicator::before {
+            top: -3px;
+            border-top: 6px solid #fffaf0;
+        }
+
+        #sunset-indicator::after {
+            bottom: -3px;
+            border-bottom: 6px solid #fffaf0;
+        }
+
+        /* ETICHETTE SOTTO LA BARRA */
+
+        .sunset-timing-labels {
+            display: flex;
+            justify-content: space-between;
+
+            color: var(--text-muted);
+            font-size: 0.65rem;
+        }
+
+        #sunset-phase-elements {
+            transition: opacity 0.35s ease;
+        }
+
+        /* SUCCESSO */
+
+        #sunset-track.sunset-track-success {
+            border-color: var(--gold);
+
+            box-shadow:
+                0 0 15px rgba(243, 198, 105, 0.5);
+        }
+
+        .sunset-track-success #sunset-indicator {
+            background: #fff2b0;
+
+            box-shadow:
+                0 0 10px var(--gold),
+                0 0 20px var(--gold-glow);
+        }
+
+        /* ERRORE */
+
+        #sunset-track.sunset-track-error {
+            animation: sunsetTrackError 0.3s ease;
+        }
+
+        @keyframes sunsetTrackError {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-4px);
+                border-color: #ef9690;
+            }
+
+            75% {
+                transform: translateX(4px);
+                border-color: #ef9690;
+            }
+        }
+
+        /* FEEDBACK */
+
+        #sunset-feedback {
+            min-height: 40px;
+
+            color: var(--text-muted);
+            font-size: 0.82rem;
+            line-height: 1.6;
+            text-align: center;
+        }
+
+        #sunset-feedback:empty {
+            display: none;
+        }
+
+        #sunset-feedback.sunset-error {
+            color: #ffb59a;
+        }
+
+        #sunset-feedback.sunset-success {
+            color: var(--gold);
+            text-shadow: 0 0 10px var(--gold-dim);
+        }
+
+        /* PULSANTE PRINCIPALE */
+
+        #sunset-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        #sunset-action {
+            min-height: 48px;
+            touch-action: manipulation;
+        }
+
+        /* RICOMPENSA FINALE */
+
+        .sunset-reward {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+
+            padding: 36px 20px;
+
+            background: radial-gradient(ellipse at center,
+                    rgba(243, 198, 105, 0.12),
+                    rgba(243, 198, 105, 0.02));
+
+            border: 1px solid var(--gold);
+            border-radius: 18px;
+
+            animation: sunsetRewardAppear 0.7s ease both;
+        }
+
+        .sunset-reward-icon {
+            font-size: 3rem;
+            color: var(--gold);
+            text-shadow: 0 0 25px var(--gold-glow);
+        }
+
+        .sunset-reward span:not(.sunset-reward-icon) {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .sunset-reward strong {
+            color: var(--gold);
+            font-family: var(--font-serif);
+            font-size: 2.4rem;
+            letter-spacing: 0.15em;
+
+            text-shadow: 0 0 20px var(--gold-glow);
+        }
+
+        @keyframes sunsetRewardAppear {
+
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* ==========================================
+   MINIGIOCO III - LA COSTELLAZIONE
+   ========================================== */
+
+        .stars-game {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            gap: 18px;
+        }
+
+        /* INTRODUZIONE */
+
+        .stars-intro {
+            text-align: center;
+        }
+
+        .stars-eyebrow {
+            color: var(--gold);
+            font-size: 0.65rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        #stars-prompt {
+            margin: 12px 0 0;
+
+            color: var(--text-muted);
+
+            font-size: 0.88rem;
+            line-height: 1.6;
+
+            text-align: center;
+        }
+
+        /* ==========================================
+   BARRA DEI PROGRESSI
+   ========================================== */
+
+        .stars-progress {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .stars-progress-track {
+            position: relative;
+
+            flex: 1;
+            height: 5px;
+
+            background: rgba(255, 255, 255, 0.08);
+
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        #stars-progress-fill {
+            width: 0;
+            height: 100%;
+
+            background: linear-gradient(90deg,
+                    #9b7942,
+                    #f3c669,
+                    #ffe8ad);
+
+            border-radius: 999px;
+
+            box-shadow: 0 0 12px var(--gold-glow);
+
+            transition: width 0.25s ease;
+        }
+
+        #stars-progress-label {
+            color: var(--text-muted);
+
+            font-size: 0.68rem;
+
+            font-variant-numeric: tabular-nums;
+
+            white-space: nowrap;
+        }
+
+        /* ==========================================
+   AREA DI DISEGNO
+   ========================================== */
+
+        #stars-stage {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            flex: 1;
+
+            width: 100%;
+
+            overflow: hidden;
+
+            border: 1px solid var(--gold-dim);
+            border-radius: 16px;
+
+            background: #080e1e;
+
+            box-shadow:
+                inset 0 0 30px rgba(0, 0, 0, 0.2),
+                0 8px 24px rgba(0, 0, 0, 0.15);
+        }
+
+        #stars-canvas {
+            display: block;
+
+            width: 100%;
+            height: auto;
+
+            aspect-ratio: 370 / 280;
+
+            touch-action: none;
+
+            user-select: none;
+            -webkit-user-select: none;
+
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* ==========================================
+   STELLE INTERATTIVE
+   ========================================== */
+
+        .constellation-node {
+            cursor: pointer;
+        }
+
+        .constellation-node-core {
+            transition:
+                fill 0.15s ease,
+                r 0.15s ease;
+        }
+
+        /* Numeretti */
+
+        .constellation-number {
+            font-family: var(--font-sans, sans-serif);
+
+            font-size: 8px;
+            font-weight: 500;
+
+            fill: #d3ddf5;
+
+            paint-order: stroke fill;
+
+            stroke: #0b1326;
+            stroke-width: 2px;
+            stroke-linejoin: round;
+
+            pointer-events: none;
+
+            transition: opacity 0.15s ease;
+        }
+
+        /* ==========================================
+   COMPARSA DELLE STELLE
+   ========================================== */
+
+        .stars-appear {
+            animation: constellationAppear 0.5s ease both;
+        }
+
+        @keyframes constellationAppear {
+
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* ==========================================
+   ERRORE
+   ========================================== */
+
+        .constellation-error .constellation-node-core {
+            animation: constellationError 0.3s ease;
+        }
+
+        @keyframes constellationError {
+
+            0%,
+            100% {
+                fill: #e9efff;
+                r: 2.4px;
+            }
+
+            40% {
+                fill: #ff7676;
+                r: 4px;
+            }
+        }
+
+        /* ==========================================
+   FEEDBACK
+   ========================================== */
+
+        #stars-feedback {
+            min-height: 34px;
+
+            color: var(--text-muted);
+
+            text-align: center;
+
+            font-size: 0.82rem;
+            line-height: 1.6;
+        }
+
+        #stars-feedback:empty {
+            display: none;
+        }
+
+        #stars-feedback.stars-error {
+            color: #ff9a9a;
+        }
+
+        #stars-feedback.stars-success {
+            color: var(--gold);
+
+            text-shadow: 0 0 12px var(--gold-dim);
+        }
+
+        .stars-instruction {
+            display: block;
+
+            color: var(--text-muted);
+
+            font-size: 0.7rem;
+            text-align: center;
+
+            opacity: 0.65;
+        }
+
+        #stars-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* ==========================================
+   ANIMAZIONE FINALE
+   ========================================== */
+
+        .stars-final-appear {
+            animation: constellationFinalAppear 1.6s ease both;
+        }
+
+        @keyframes constellationFinalAppear {
+
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .constellation-finished #stars-completed {
+            animation: constellationIlluminate 2s ease both;
+        }
+
+        @keyframes constellationIlluminate {
+
+            0% {
+                filter: brightness(1);
+            }
+
+            40% {
+                filter: brightness(1.8);
+            }
+
+            100% {
+                filter: brightness(1.1);
+            }
+        }
+
+        .constellation-finished #stars-stage {
+            border-color: rgba(243, 198, 105, 0.5);
+
+            box-shadow:
+                0 0 25px rgba(243, 198, 105, 0.08),
+                inset 0 0 30px rgba(243, 198, 105, 0.04);
+        }
+
+        .constellation-finished .stars-progress {
+            display: none;
+        }
+
+        /* Frase finale */
+
+        #stars-feedback.stars-final-quote {
+            padding: 8px 12px;
+
+            color: var(--gold);
+
+            font-family: var(--font-serif);
+            font-size: 1rem;
+            font-style: italic;
+
+            line-height: 1.7;
+
+            animation: constellationFinalAppear 2s ease both;
+        }
+
+        /* ==========================================
+   RICOMPENSA
+   ========================================== */
+
+        .stars-reward {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+
+            gap: 12px;
+
+            padding: 20px;
+
+            background: radial-gradient(ellipse at center,
+                    rgba(243, 198, 105, 0.13),
+                    rgba(243, 198, 105, 0.02));
+
+            border: 1px solid var(--gold);
+            border-radius: 16px;
+
+            animation: constellationRewardAppear 0.7s ease both;
+        }
+
+        .stars-reward-icon {
+            color: var(--gold);
+
+            font-size: 2rem;
+
+            text-shadow: 0 0 20px var(--gold-glow);
+        }
+
+        .stars-reward-label {
+            color: var(--text-muted);
+
+            font-size: 0.8rem;
+        }
+
+        .stars-reward strong {
+            color: var(--gold);
+
+            font-family: var(--font-serif);
+            font-size: 2rem;
+
+            letter-spacing: 0.15em;
+
+            text-shadow: 0 0 20px var(--gold-glow);
+        }
+
+        @keyframes constellationRewardAppear {
+
+            from {
+                opacity: 0;
+                transform: scale(0.94);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
     </style>
 </head>
 
