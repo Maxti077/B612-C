@@ -6,6 +6,15 @@
     <meta name="viewport"
         content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <title data-text="interface.pageTitle"></title>
+    <!-- Configurazione PWA -->
+    <link rel="manifest" href="./manifest.webmanifest">
+    <meta name="theme-color" content="#060918">
+    <link rel="icon" type="image/png" href="./icons/icon-192.png">
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="B-612">
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
@@ -2406,6 +2415,32 @@
         #cloud-status {display:block;text-align:center;pointer-events:none;}
         #btn-open-add-star:disabled {opacity:.45;cursor:not-allowed;}
         #cloud-logout {font-size:.68rem;pointer-events:auto;flex-shrink:0;margin:6px 0 0 6px;}
+        /* Installazione PWA nelle impostazioni */
+        .settings-install-zone {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding: 16px;
+            border: 1px solid var(--gold-dim);
+            border-radius: 14px;
+            background: rgba(243, 198, 105, .055);
+        }
+        .settings-install-zone h3 {
+            margin: 0;
+            color: var(--gold);
+            font-size: .9rem;
+        }
+        .settings-install-zone p {
+            margin: 0;
+            color: var(--text-muted);
+            font-size: .82rem;
+            line-height: 1.65;
+        }
+        .settings-install-zone button:disabled {
+            opacity: .6;
+            cursor: default;
+        }
+        .settings-install-zone [hidden] { display: none !important; }
     </style>
 </head>
 
@@ -2683,6 +2718,106 @@
     <div class="modal-overlay" id="modal-overlay">
         <div class="modal-card" id="modal-card"></div>
     </div>
+
+    <!-- Installazione PWA e integrazione con il modale dinamico -->
+    <script>
+        (() => {
+            let installPrompt = null;
+            let installed = false;
+            let busy = false;
+            const standalone = window.matchMedia('(display-mode: standalone)');
+            const isInstalled = () => installed || standalone.matches || navigator.standalone === true;
+            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+                (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+            // Testi modificabili anche in B612.TEXTS.settings.pwa, se definito.
+            const defaults = {
+                title: 'Porta B-612 con te',
+                description: 'Installa il tuo piccolo asteroide sul dispositivo e ritrovalo dalla schermata Home.',
+                button: 'Installa B-612',
+                installed: 'B-612 è già installata su questo dispositivo.',
+                ios: 'Apri B-612 in Safari, tocca Condividi e scegli Aggiungi alla schermata Home. Se disponibile, attiva Apri come app web.',
+                manual: 'Apri il menu del browser e cerca Installa app o Aggiungi alla schermata Home. Se non trovi queste opzioni, prova Chrome o Edge (oppure Safari su iPhone).',
+                accepted: 'Installazione richiesta. Segui le indicazioni del dispositivo.',
+                dismissed: 'Puoi installare B-612 in qualsiasi momento dal menu del browser.',
+                error: 'Non è stato possibile aprire la richiesta di installazione. Prova dal menu del browser.'
+            };
+            const t = key => window.B612?.TEXTS?.settings?.pwa?.[key] ?? defaults[key];
+
+            function refresh() {
+                const zone = document.getElementById('b612-install-zone');
+                if (!zone) return;
+                const button = zone.querySelector('button');
+                button.hidden = isInstalled();
+                button.disabled = busy;
+                zone.querySelector('.pwa-install-description').textContent = t(isInstalled() ? 'installed' : 'description');
+                if (isInstalled()) zone.querySelector('.pwa-install-help').hidden = true;
+            }
+
+            window.addEventListener('beforeinstallprompt', event => {
+                event.preventDefault();
+                installPrompt = event;
+                refresh();
+            });
+            window.addEventListener('appinstalled', () => {
+                installed = true;
+                installPrompt = null;
+                refresh();
+            });
+            standalone.addEventListener?.('change', refresh);
+
+            // Le impostazioni vengono ricreate da app.js a ogni apertura.
+            // Inseriamo il pulsante solo nel menu principale, non nella conferma di reset.
+            function mountInstallOption() {
+                const modal = document.querySelector('#modal-card .settings-modal');
+                const danger = modal?.querySelector('.settings-danger-zone');
+                if (!danger || !modal.querySelector('#btn-reset-data') || modal.querySelector('#b612-install-zone')) return;
+                const zone = document.createElement('section');
+                zone.id = 'b612-install-zone';
+                zone.className = 'settings-install-zone';
+                zone.innerHTML = '<h3></h3><p class="pwa-install-description"></p><button type="button" class="btn-primary"></button><p class="pwa-install-help" role="status" hidden></p>';
+                zone.querySelector('h3').textContent = t('title');
+                const button = zone.querySelector('button');
+                button.textContent = t('button');
+                const help = zone.querySelector('.pwa-install-help');
+                const show = key => { help.textContent = t(key); help.hidden = false; };
+                button.addEventListener('click', async () => {
+                    if (busy || isInstalled()) return;
+                    if (!installPrompt) {
+                        show(isIOS ? 'ios' : 'manual');
+                        return;
+                    }
+                    const prompt = installPrompt;
+                    installPrompt = null;
+                    busy = true;
+                    refresh();
+                    try {
+                        await prompt.prompt();
+                        const choice = await prompt.userChoice;
+                        show(choice.outcome === 'accepted' ? 'accepted' : 'dismissed');
+                    } catch (error) {
+                        show('error');
+                        console.warn('[B612] Installazione:', error);
+                    } finally {
+                        busy = false;
+                        refresh();
+                    }
+                });
+                danger.before(zone);
+                refresh();
+            }
+            const modalCard = document.getElementById('modal-card');
+            new MutationObserver(mountInstallOption).observe(modalCard, { childList: true, subtree: true });
+            mountInstallOption();
+
+            if ('serviceWorker' in navigator) {
+                window.addEventListener('load', () => {
+                    navigator.serviceWorker.register('./sw.js')
+                        .catch(error => console.error('[B612] Errore PWA:', error));
+                });
+            }
+        })();
+    </script>
 
     <!-- CARICAMENTO MODULI IN SEQUENZA -->
     <script src="js/texts.js?v=3"></script>
