@@ -572,6 +572,130 @@
     }
 
     // --------------------------------------------------
+    // IMPOSTAZIONI
+    // --------------------------------------------------
+
+    function openSettingsModal() {
+
+        ns.openModal(`
+        <div class="settings-modal">
+
+            <header class="modal-header">
+                <h2 class="modal-title">Impostazioni</h2>
+
+                <button class="close-btn"
+                    onclick="window.B612.closeModal()">
+                    ✕
+                </button>
+            </header>
+
+            <div class="settings-intro">
+
+                <span class="settings-symbol">⚙</span>
+
+                <span class="settings-eyebrow">
+                    Asteroide B-612
+                </span>
+
+                <p>
+                    Gestisci i tuoi progressi e i tuoi ricordi.
+                </p>
+
+            </div>
+
+            <div class="settings-danger-zone">
+
+                <h3>Ripristina il viaggio</h3>
+
+                <p>
+                    Elimina i progressi, i frammenti raccolti
+                    e le stelle aggiunte, tornando all'inizio
+                    dell'avventura.
+                </p>
+
+                <button class="settings-reset-btn"
+                    id="btn-reset-data">
+
+                    Cancella tutti i dati
+
+                </button>
+
+            </div>
+
+            <div class="settings-footer">
+                Ogni viaggio ha un nuovo inizio.
+            </div>
+
+        </div>
+    `, true);
+
+        document.getElementById("btn-reset-data").onclick = () => {
+            openResetConfirmation();
+        };
+    }
+
+    function openResetConfirmation() {
+
+        ns.openModal(`
+        <div class="settings-modal">
+
+            <header class="modal-header">
+                <h2 class="modal-title">Conferma ripristino</h2>
+
+                <button class="close-btn"
+                    onclick="window.B612.closeModal()">
+                    ✕
+                </button>
+            </header>
+
+            <div class="settings-intro">
+
+                <span class="settings-symbol">↺</span>
+
+                <h3>Vuoi ricominciare il viaggio?</h3>
+
+                <p>
+                    Tutti i progressi e i ricordi aggiunti
+                    verranno cancellati definitivamente.
+                </p>
+
+            </div>
+
+            <div class="settings-confirm-actions">
+
+                <button class="btn-secondary"
+                    id="btn-cancel-reset">
+                    Annulla
+                </button>
+
+                <button class="settings-reset-btn"
+                    id="btn-confirm-reset">
+                    Cancella tutto
+                </button>
+
+            </div>
+
+        </div>
+    `, true);
+
+        document.getElementById("btn-cancel-reset").onclick = () => {
+            openSettingsModal();
+        };
+
+        document.getElementById("btn-confirm-reset").onclick = () => {
+
+            ns.resetState();
+
+            ns.closeModal();
+
+            location.reload();
+        };
+    }
+
+    document.getElementById("btn-settings")
+        ?.addEventListener("click", openSettingsModal);
+
+    // --------------------------------------------------
     // INIZIALIZZAZIONE
     // --------------------------------------------------
 

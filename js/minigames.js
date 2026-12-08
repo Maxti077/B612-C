@@ -815,37 +815,39 @@ window.B612 = window.B612 || {};
       stage.innerHTML = `
             <button id="box-tap" class="sheep-box">
 
-                <svg width="230" height="180"
-                    viewBox="0 0 200 150">
+              <svg width="100%" viewBox="0 0 320 180"
+                style="background:#faf7ed; border-radius:12px;">
 
-                    <polygon
-                        points="30,50 100,25 170,50 100,75"
-                        fill="#d4a36a"
-                        stroke="#5e3e1c"
-                        stroke-width="2"/>
+                <g fill="#e4d9c2"
+                  fill-opacity="0.15"
+                  stroke="#514d43"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round">
 
-                    <polygon
-                        points="30,50 100,75 100,130 30,105"
-                        fill="#b8844c"
-                        stroke="#5e3e1c"
-                        stroke-width="2"/>
+                    <path d="M37 60 L119 35 L283 34 L255 61 Z"/>
 
-                    <polygon
-                        points="100,75 170,50 170,105 100,130"
-                        fill="#9c6b36"
-                        stroke="#5e3e1c"
-                        stroke-width="2"/>
+                    <path d="M37 60 L255 61 L254 142
+                            Q199 144 150 142
+                            Q91 146 40 144 Z"/>
 
-                    <circle cx="55" cy="82"
-                        r="4.5" fill="#2b1b0e"/>
+                    <path d="M255 61 L283 34
+                            L279 105 L254 142 Z"/>
 
-                    <circle cx="70" cy="88"
-                        r="4.5" fill="#2b1b0e"/>
+                    <ellipse cx="93" cy="97" rx="5.5" ry="6.5"/>
+                    <ellipse cx="146" cy="96" rx="5" ry="5.8"/>
+                    <ellipse cx="201" cy="94" rx="5" ry="6"/>
 
-                    <circle cx="85" cy="94"
-                        r="4.5" fill="#2b1b0e"/>
+                </g>
 
-                </svg>
+                <g fill="#514d43" opacity="0.45">
+
+                    <ellipse cx="91" cy="97" rx="2.5" ry="5"/>
+                    <ellipse cx="144" cy="96" rx="2.5" ry="4"/>
+                    <ellipse cx="199" cy="94" rx="2.5" ry="4.5"/>
+
+                </g>
+            </svg>
 
                 <span>
                     Tocca la cassetta per guardare dentro
@@ -859,8 +861,6 @@ window.B612 = window.B612 || {};
       document.getElementById("box-tap").onclick = () => {
 
         unlockFragment(0);
-
-        title.textContent = "Il primo ricordo";
 
         prompt.textContent =
           "È proprio così che la volevo!";
@@ -885,6 +885,42 @@ window.B612 = window.B612 || {};
             `;
       };
     }
+
+    // EASTER EGG - SALTA IL MINIGIOCO
+
+    let secretTaps = 0;
+    let secretTimer = null;
+
+    const secretTrigger = document.querySelector(".sheep-eyebrow");
+
+    secretTrigger.addEventListener("click", () => {
+
+      if (step >= drawings.length) return;
+
+      clearTimeout(secretTimer);
+
+      secretTaps++;
+
+      if (secretTaps >= 5) {
+
+        secretTaps = 0;
+
+        activePointer = null;
+        currentStroke = null;
+
+        step = drawings.length;
+
+        ns.playChime(880, 0.4);
+
+        showBox();
+
+        return;
+      }
+
+      secretTimer = setTimeout(() => {
+        secretTaps = 0;
+      }, 1000);
+    });
 
     loadStep();
   };
