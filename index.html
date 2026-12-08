@@ -2326,6 +2326,75 @@
                 transform: scale(1);
             }
         }
+
+        @media (max-width: 600px) {
+
+            #modal-overlay:has(.stars-game) {
+                padding: 4px;
+            }
+
+            #modal-card:has(.stars-game) {
+                width: 100%;
+                max-width: none;
+
+                height: auto;
+                max-height: 96dvh;
+
+                padding: 10px;
+                box-sizing: border-box;
+
+                border-radius: 14px;
+                overflow-y: auto;
+            }
+
+            .stars-game {
+                gap: 12px;
+                width: 100%;
+            }
+
+            #stars-stage {
+                flex: none;
+                width: 100%;
+                box-sizing: border-box;
+            }
+
+            #stars-canvas {
+                width: 100%;
+                height: auto;
+            }
+
+            .stars-game .modal-title {
+                font-size: 1.1rem;
+            }
+
+            #stars-prompt {
+                margin-top: 6px;
+            }
+
+            #stars-feedback {
+                min-height: 24px;
+                font-size: 0.78rem;
+            }
+        }
+
+        .constellation-number {
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        @keyframes constellationError {
+
+            0%,
+            100% {
+                fill: #e9efff;
+                r: 3.5px;
+            }
+
+            40% {
+                fill: #ff7676;
+                r: 5px;
+            }
+        }
     </style>
 </head>
 

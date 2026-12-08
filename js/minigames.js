@@ -2875,8 +2875,8 @@ window.B612 = window.B612 || {};
       width: 370,
       height: 350,
 
-      starRadius: 2.4,
-      hitRadius: 9,
+      starRadius: 3.5,
+      hitRadius: 12,
 
       backgroundStars: 130,
 
@@ -3545,9 +3545,9 @@ window.B612 = window.B612 || {};
       const [x, y] = points[index];
 
       const labelWidth =
-        String(index + 1).length * 5 + 2;
+        String(index + 1).length * 6 + 2;
 
-      const labelHeight = 9;
+      const labelHeight = 11;
 
       const offsets = [
         [8, -8],
