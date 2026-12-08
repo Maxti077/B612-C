@@ -69,12 +69,24 @@
         })[char]);
     }
 
-    function getStars() {
-        // customStars contiene già le stelle predefinite
-        // perché viene inizializzato da core.js.
-        return Array.isArray(ns.state?.customStars)
-            ? ns.state.customStars
-            : (CONFIG.defaultStars || []);
+    let cloud = null;
+    let cloudState = {stars: [], connected: false, synced: false};
+    let entering = false;
+    const cloudText = ns.TEXTS.cloud;
+    const loadCloud = () => import('./database.js?v=1');
+    function getStars() { return cloudState.stars; }
+    function updateCloud(state) {
+        cloudState = state;
+        const label = document.getElementById('cloud-status');
+        if (label) label.textContent = state.error ? cloudText.connectionError : !state.connected ? (state.stars.length ? cloudText.offline : cloudText.syncing) : state.synced ? cloudText.online : cloudText.syncing;
+        if (btnAddStar) btnAddStar.disabled = !state.connected || !state.synced;
+        if (selectedStar) {
+            const updated = state.stars.find(star => star.id === selectedStar.id);
+            if (updated) selectStar(updated);
+            else { selectedStar = null; cardElement?.classList.remove('visible'); if(cardElement) cardElement.innerHTML=''; }
+        }
+        if (state.error || !state.role) closePlanetarium();
+        render();
     }
 
     function getStarName(star) {
@@ -417,6 +429,7 @@
                     <p class="star-desc">
                         ${escapeHTML(star.desc || "")}
                     </p>
+                    ${star.authorUid && cloud?.author(star.authorUid) ? `<p class="cloud-author">${escapeHTML(cloud.author(star.authorUid) === "principe" ? cloudText.authorPrincipe : cloudText.authorVolpe)}</p>` : ""}
                 </div>
             `;
 
@@ -532,7 +545,7 @@
     // APERTURA E CHIUSURA PLANETARIO
     // --------------------------------------------------
 
-    function openPlanetarium() {
+    async function openPlanetarium() {
         if (!app || !screen) return;
 
         const unlocked = ns.state?.unlocked;
@@ -544,7 +557,43 @@
                     ? unlocked.includes("chest")
                     : Boolean(unlocked?.chest);
 
-        if (!canEnter) return;
+        if (!canEnter || entering) return;
+        entering = true;
+        const e = ns.escapeText;
+        ns.openModal(`<div class="cloud-login" id="cloud-loading"><button class="close-btn" onclick="window.B612.closeModal()">✕</button><p>${e(cloudText.loading)}</p></div>`, true);
+        try {
+            cloud = await loadCloud();
+            const role = await cloud.session();
+            if (!document.getElementById('cloud-loading') || !document.getElementById('modal-overlay').classList.contains('open')) return;
+            if (!role) { showCloudLogin(); return; }
+            await cloud.start(updateCloud);
+            ns.closeModal();
+            enterSky();
+        } catch (error) {
+            if (document.getElementById('cloud-loading')) document.getElementById('cloud-loading').innerHTML = `<button class="close-btn" onclick="window.B612.closeModal()">✕</button><p>${e(cloudText.connectionError)}</p>`;
+            console.error('[B612] Firebase:', error);
+        } finally { entering = false; }
+    }
+
+    function showCloudLogin() {
+        const e = ns.escapeText;
+        ns.openModal(`<div class="cloud-login"><header class="modal-header"><h2 class="modal-title">${e(cloudText.title)}</h2><button class="close-btn" onclick="window.B612.closeModal()">✕</button></header><p>${e(cloudText.intro)}</p>
+        <form id="cloud-login-form" class="add-star-form"><div class="cloud-roles"><label><input type="radio" name="role" value="principe" required><span>♛<br>${e(cloudText.principe)}</span></label><label><input type="radio" name="role" value="volpe" required><span>✦<br>${e(cloudText.volpe)}</span></label></div>
+        <div class="add-star-field"><label for="cloud-password">${e(cloudText.password)}</label><input id="cloud-password" name="password" type="password" autocomplete="current-password" required></div><p id="cloud-login-error" role="alert"></p><button class="btn-primary" type="submit">${e(cloudText.enter)}</button></form></div>`,true);
+        const form=document.getElementById('cloud-login-form');
+        form.onsubmit=async event=>{
+            event.preventDefault(); const data=new FormData(form), button=form.querySelector('button'); button.disabled=true;
+            try {
+                await cloud.login(data.get('role'),data.get('password'));
+                form.reset();
+                if (!form.isConnected || !document.getElementById('modal-overlay').classList.contains('open')) return;
+                await cloud.start(updateCloud); ns.closeModal(); enterSky();
+            } catch { if(form.isConnected) document.getElementById('cloud-login-error').textContent=cloudText.loginError; }
+            finally { button.disabled=false; }
+        };
+    }
+
+    function enterSky() {
 
         app.classList.add("hidden-view");
         screen.classList.add("active");
@@ -584,6 +633,9 @@
 
     btnArchive?.addEventListener("click", openPlanetarium);
     btnBack?.addEventListener("click", closePlanetarium);
+    document.getElementById('cloud-logout')?.addEventListener('click', async () => {
+        try { await cloud?.logout(); closePlanetarium(); } catch { alert(cloudText.connectionError); }
+    });
 
     // --------------------------------------------------
     // DISTANZA ANGOLARE TRA DUE STELLE
@@ -652,7 +704,7 @@
 
 
     function openAddStarModal() {
-        if (typeof ns.openModal !== "function") return;
+        if (typeof ns.openModal !== "function" || !cloudState.connected || !cloudState.synced) return;
 
         const html = `
         <div class="add-star-modal">
@@ -730,6 +782,7 @@
                     </span>
                 </div>
 
+                <p id="cloud-save-status" role="status"></p>
                 <button type="submit" class="add-star-submit">
                     <span>✦</span>
                     ${ns.escapeText(ns.TEXTS.planetarium.submit)}
@@ -746,7 +799,7 @@
 
             if (!form) return;
 
-            form.addEventListener("submit", event => {
+            form.addEventListener("submit", async event => {
                 event.preventDefault();
 
                 const formData = new FormData(form);
@@ -778,15 +831,13 @@
                     desc
                 };
 
-                if (!ns.state.customStars) {
-                    ns.state.customStars = [];
-                }
-
-                ns.state.customStars.push(newStar);
-
-                if (typeof ns.saveState === "function") {
-                    ns.saveState();
-                }
+                const submit = form.querySelector('button[type="submit"]');
+                const message = form.querySelector('#cloud-save-status');
+                submit.disabled = true; message.textContent = cloudText.saving;
+                let saved;
+                try { saved = await cloud.addStar(newStar); }
+                catch { message.textContent = cloudText.saveError; submit.disabled=false; return; }
+                if (!form.isConnected || !document.getElementById('modal-overlay').classList.contains('open')) return;
 
                 if (typeof ns.playChime === "function") {
                     ns.playChime(660, 0.3);
@@ -796,7 +847,7 @@
                     ns.closeModal();
                 }
 
-                selectStar(newStar);
+                selectStar(saved);
             });
         });
     }

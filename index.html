@@ -2395,6 +2395,17 @@
                 r: 5px;
             }
         }
+        .cloud-login {display:flex;flex-direction:column;gap:16px;text-align:center;}
+        .cloud-login p,.cloud-author,#cloud-status {color:var(--text-muted);font-size:.76rem;}
+        .cloud-roles {display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+        .cloud-roles label {position:relative;cursor:pointer;}
+        .cloud-roles input {position:absolute;opacity:0;}
+        .cloud-roles span {display:block;border:1px solid var(--gold-dim);border-radius:12px;padding:14px 5px;color:var(--text-muted);line-height:1.6;}
+        .cloud-roles input:checked + span,.cloud-roles input:focus-visible + span {border-color:var(--gold);color:var(--gold);background:rgba(243,198,105,.1);}
+        #cloud-login-error,#cloud-save-status {color:var(--gold);font-size:.8rem;margin:0;}
+        #cloud-status {display:block;text-align:center;pointer-events:none;}
+        #btn-open-add-star:disabled {opacity:.45;cursor:not-allowed;}
+        #cloud-logout {font-size:.68rem;pointer-events:auto;flex-shrink:0;margin:6px 0 0 6px;}
     </style>
 </head>
 
@@ -2657,10 +2668,12 @@
                 </header>
                 <div style="display:flex; justify-content:center;">
                     <div class="rotate-hint" data-text="interface.rotateHint"></div>
+                    <button class="icon-btn" id="cloud-logout" data-text="cloud.logout"></button>
                 </div>
             </div>
 
             <footer class="planetarium-bottom">
+                <span id="cloud-status" role="status"></span>
                 <div class="star-detail-card" id="planetarium-card"></div>
             </footer>
         </div>
@@ -2672,12 +2685,12 @@
     </div>
 
     <!-- CARICAMENTO MODULI IN SEQUENZA -->
-    <script src="js/texts.js?v=1"></script>
-    <script src="js/config.js?v=2"></script>
-    <script src="js/core.js?v=2"></script>
-    <script src="js/minigames.js?v=2"></script>
-    <script src="js/planetarium.js?v=2"></script>
-    <script src="js/app.js?v=2"></script>
+    <script src="js/texts.js?v=3"></script>
+    <script src="js/config.js?v=3"></script>
+    <script src="js/core.js?v=3"></script>
+    <script src="js/minigames.js?v=3"></script>
+    <script src="js/planetarium.js?v=3"></script>
+    <script src="js/app.js?v=3"></script>
 </body>
 
 </html>

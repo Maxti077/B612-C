@@ -117,14 +117,14 @@ window.B612.TEXTS = {
         "eyebrow": "Asteroide B-612",
         "introduction": "Gestisci i tuoi progressi e i tuoi ricordi.",
         "resetTitle": "Ripristina il viaggio",
-        "resetDescription": "Elimina i progressi, i frammenti raccolti e le stelle aggiunte, tornando all'inizio dell'avventura.",
-        "resetButton": "Cancella tutti i dati",
+        "resetDescription": "Azzera i progressi e i frammenti raccolti, senza cancellare i ricordi del firmamento.",
+        "resetButton": "Azzera i progressi",
         "footer": "Ogni viaggio ha un nuovo inizio.",
         "confirmTitle": "Conferma ripristino",
         "confirmQuestion": "Vuoi ricominciare il viaggio?",
-        "confirmDescription": "Tutti i progressi e i ricordi aggiunti verranno cancellati definitivamente.",
+        "confirmDescription": "I progressi dei minigiochi verranno azzerati. I ricordi saranno conservati.",
         "cancel": "Annulla",
-        "confirm": "Cancella tutto",
+        "confirm": "Ricomincia",
         "holdConfirm": "Vuoi davvero azzerare tutti i progressi? Questa operazione non può essere annullata."
     },
     // Planetario e ricordi predefiniti
@@ -161,6 +161,25 @@ window.B612.TEXTS = {
                 "desc": ""
             }
         ]
+    },
+    "cloud": {
+        "title": "Il nostro firmamento",
+        "intro": "Ci sono stelle che appartengono soltanto a noi.",
+        "principe": "Il Piccolo Principe",
+        "volpe": "La Volpe",
+        "password": "La tua parola segreta",
+        "enter": "Entra nel firmamento",
+        "loading": "Il firmamento si sta risvegliando…",
+        "loginError": "Non riesco ad aprire il firmamento. Controlla la parola segreta e la connessione.",
+        "connectionError": "Impossibile raggiungere il firmamento. Riprova quando sei online.",
+        "online": "Firmamento condiviso",
+        "offline": "Non in linea · ultimi ricordi disponibili",
+        "syncing": "Sincronizzazione in corso…",
+        "saveError": "Non è stato possibile confermare il salvataggio. Controlla la connessione.",
+        "saving": "Sto accendendo la stella…",
+        "logout": "Esci dall’account",
+        "authorPrincipe": "Accesa dal Piccolo Principe",
+        "authorVolpe": "Accesa dalla Volpe"
     },
     // Lettera finale
     "finalLetter": {

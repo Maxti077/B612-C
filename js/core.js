@@ -27,7 +27,10 @@ window.B612 = window.B612 || {};
     };
 
     ns.resetState = function () {
-        localStorage.removeItem(STORAGE_KEY);
+        // Conserva i ricordi locali ancora da migrare.
+        ns.state.fragments = [null, null, null];
+        ns.state.unlocked = false;
+        ns.saveState();
         location.reload();
     };
 
