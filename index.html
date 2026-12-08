@@ -1257,6 +1257,203 @@
                 transform: translate(-50%, -50%) scale(1);
             }
         }
+
+        /* MINIGIOCO I - IL DESERTO */
+
+        .sheep-game {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            flex: 1;
+        }
+
+        .sheep-intro {
+            text-align: center;
+        }
+
+        .sheep-eyebrow {
+            color: var(--gold);
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+        }
+
+        .sheep-intro h3 {
+            font-family: var(--font-serif);
+            font-size: 1.3rem;
+            color: var(--gold);
+            margin: 8px 0;
+        }
+
+        #sheep-prompt {
+            font-size: 0.88rem;
+            line-height: 1.6;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        /* Indicatore delle fasi */
+
+        .sheep-progress {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .sheep-step {
+            width: 32px;
+            height: 4px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .sheep-step.active {
+            background: var(--gold);
+            box-shadow: 0 0 10px var(--gold-glow);
+        }
+
+        .sheep-step.completed {
+            background: #d3b16d;
+        }
+
+        /* Tela da disegno */
+
+        #sheep-stage {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .sheep-game #sheep-canvas {
+            display: block;
+
+            width: 100%;
+            height: auto;
+            aspect-ratio: 320 / 260;
+            box-sizing: content-box;
+            width: calc(100% - 4px);
+
+            background: radial-gradient(ellipse at center,
+                    #fffaf0,
+                    #ebdfc9);
+
+            border: 2px solid #c5aa78;
+            border-radius: 12px;
+
+            box-shadow:
+                inset 0 0 35px rgba(114, 81, 39, 0.12),
+                0 6px 20px rgba(0, 0, 0, 0.2);
+
+            touch-action: none;
+            cursor: crosshair;
+        }
+
+        /* Feedback */
+
+        #sheep-feedback {
+            min-height: 32px;
+            text-align: center;
+            font-size: 0.78rem;
+            line-height: 1.5;
+            color: var(--text-muted);
+        }
+
+        #sheep-feedback.sheep-error {
+            color: #ffb59a;
+        }
+
+        /* Pulsanti */
+
+        #sheep-controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        #sheep-controls:empty {
+            display: none;
+        }
+
+        #sheep-controls .btn-secondary {
+            flex-shrink: 0;
+        }
+
+        /* Cassetta finale */
+
+        .sheep-box {
+            width: 100%;
+            padding: 24px 12px;
+
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+
+            border: 1px solid var(--gold-dim);
+            border-radius: 18px;
+
+            background: radial-gradient(ellipse at center,
+                    #28304a,
+                    #10162b);
+
+            color: var(--gold);
+            font-family: var(--font-sans);
+            font-size: 0.8rem;
+
+            cursor: pointer;
+
+            animation: sheepBoxAppear 0.6s ease both;
+        }
+
+        .sheep-box:active {
+            transform: scale(0.97);
+        }
+
+        .sheep-box svg {
+            filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.3));
+        }
+
+        @keyframes sheepBoxAppear {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* Ricompensa */
+
+        .sheep-reward {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+
+            padding: 36px 20px;
+            border: 1px solid var(--gold);
+            border-radius: 18px;
+
+            background: rgba(243, 198, 105, 0.08);
+        }
+
+        .sheep-reward span {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .sheep-reward strong {
+            color: var(--gold);
+            font-family: var(--font-serif);
+            font-size: 2.4rem;
+            letter-spacing: 0.15em;
+
+            text-shadow: 0 0 20px var(--gold-glow);
+        }
     </style>
 </head>
 
