@@ -5,7 +5,7 @@ window.B612 = window.B612 || {};
 window.B612.TEXTS = {
     // I — Disegno delle pecore
     "sheepGame": {
-        "title": "I. Il Deserto",
+        "title": "I. Il Disegno",
         "eyebrow": "Il piccolo principe",
         "initialInstruction": "Segui la traccia con il dito.",
         "clear": "Cancella",
@@ -23,7 +23,7 @@ window.B612.TEXTS = {
         "retry": "Riprova a seguire la traccia.",
         "missing": "Manca ancora qualche parte del disegno. Completa la traccia!",
         "accuracy": "Cerca di seguire meglio le linee tratteggiate.",
-        "boxDialogue": "Questa è soltanto la sua cassetta. La pecora che volevi sta dentro.",
+        "boxDialogue": "Questa è soltanto la sua cassetta. La pecora che volevi è lì dentro.",
         "boxInstruction": "Tocca la cassetta per guardare dentro",
         "completed": "È proprio così che la volevo!",
         "reward": "Hai trovato il Frammento #1",
@@ -40,7 +40,7 @@ window.B612.TEXTS = {
         "night": "Notte",
         "start": "Inizia",
         "instruction": "Ferma l'indicatore all'interno della zona dorata.",
-        "startSunset": "Inizia il tramonto",
+        "startSunset": "Inizia",
         "stop": "Ferma il sole",
         "waiting": "Aspetta il momento giusto...",
         "early": "Troppo presto!",
@@ -55,9 +55,9 @@ window.B612.TEXTS = {
         "quotes": [
             "Primo tramonto: spostiamo la sedia di qualche passo per osservare l'orizzonte.",
             "Secondo tramonto: il cielo si tinge di viola e corallo sopra i vulcani.",
-            "Buono #1 (Placeholder): Vale per una cioccolata calda offerta da me.",
+            "Il sole sfiora l'orizzonte, tingendo di rosso il piccolo asteroide. Spostiamo ancora un po' la sedia.",
             "Quarto tramonto: le prime stelle iniziano a brillare nel crepuscolo.",
-            "Buono #2 (Placeholder): Vale per una serata film scelta interamente da te. Frammento sbloccato!"
+            "Il sole scompare per l'ultima volta, lasciando spazio alle stelle. Anche quando qualcosa finisce, può lasciare dietro di sé qualcosa di meraviglioso."
         ]
     },
     // III — Costellazione
@@ -133,7 +133,7 @@ window.B612.TEXTS = {
         "close": "Chiudi",
         "eyebrow": "IL NOSTRO UNIVERSO",
         "title": "Una nuova stella",
-        "introduction": "Ogni ricordo merita un posto nel cielo. Raccontaci il tuo.",
+        "introduction": "Ogni ricordo merita un posto nel cielo",
         "dateQuestion": "Quando è successo?",
         "titleQuestion": "Dai un nome al ricordo",
         "titlePlaceholder": "Es. Una notte speciale...",
@@ -143,28 +143,28 @@ window.B612.TEXTS = {
         "submit": "Aggiungi al firmamento",
         "defaultStars": [
             {
-                "rawDate": "2026-10-15",
-                "dateLabel": "15 Ottobre 2026",
-                "title": "Primo Incontro (Placeholder)",
-                "desc": "Modifica questo testo in js/texts.js con il ricordo del vostro primo giorno."
+                "rawDate": "2026-10-09",
+                "dateLabel": "9 Ottobre 2026",
+                "title": "Il Primo Messaggio",
+                "desc": "Come è assurdo l'effetto farfalla..."
             },
             {
-                "rawDate": "2026-11-20",
-                "dateLabel": "20 Novembre 2026",
-                "title": "L'Inizio (Placeholder)",
-                "desc": "Il giorno in cui avete iniziato questo viaggio insieme."
+                "rawDate": "2026-11-22",
+                "dateLabel": "22 Novembre 2026",
+                "title": "La vuoi una pizza?",
+                "desc": "La dichiarazione meno diretta di sempre, ma da noi non ci si può aspettare niente di più."
             },
             {
-                "rawDate": "2026-12-25",
-                "dateLabel": "25 Dicembre 2026",
-                "title": "Primo Natale Insieme",
-                "desc": "Una nuova stella accesa nel cielo dell'Asteroide B-612."
+                "rawDate": "2026-11-28",
+                "dateLabel": "28 Novembre 2026",
+                "title": "E' ufficiale",
+                "desc": ""
             }
         ]
     },
     // Lettera finale
     "finalLetter": {
-        "title": "Buon Natale (Titolo Placeholder)",
+        "title": "Buon Natale ❤️",
         "paragraphs": [
             "Inserisci qui il primo paragrafo della tua dedica personalizzata.",
             "Inserisci qui il secondo paragrafo per raccontare perché hai creato questo piccolo mondo per lei.",
@@ -174,15 +174,15 @@ window.B612.TEXTS = {
     },
     // Testi statici dell’interfaccia
     "interface": {
-        "pageTitle": "Asteroide B-612 — Un Viaggio di Natale",
+        "pageTitle": "Asteroide B-612",
         "heading": "ASTEROIDE B-612",
         "audio": "Audio",
         "settings": "Impostazioni",
-        "quest1": "I. Il Deserto",
+        "quest1": "I. Il Disegno",
         "quest2": "II. I Tramonti",
         "quest3": "III. Le Stelle",
         "chest": "Scrigno (0/3)",
-        "enterPlanetarium": "Entra nel Planetario",
+        "enterPlanetarium": "Osserva il Cielo",
         "inventory": "Frammenti",
         "speaker": "La Volpe",
         "initialDialogue": "Benvenuta sull'Asteroide B-612. Esplora i tre luoghi luminosi per raccogliere i frammenti del codice segreto.",
