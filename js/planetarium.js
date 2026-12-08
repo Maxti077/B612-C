@@ -70,10 +70,10 @@
     }
 
     let cloud = null;
-    let cloudState = {stars: [], connected: false, synced: false};
+    let cloudState = { stars: [], connected: false, synced: false };
     let entering = false;
     const cloudText = ns.TEXTS.cloud;
-    const loadCloud = () => import('./database.js?v=1');
+    const loadCloud = () => import('./database.js?v=2');
     function getStars() { return cloudState.stars; }
     function updateCloud(state) {
         cloudState = state;
@@ -83,7 +83,7 @@
         if (selectedStar) {
             const updated = state.stars.find(star => star.id === selectedStar.id);
             if (updated) selectStar(updated);
-            else { selectedStar = null; cardElement?.classList.remove('visible'); if(cardElement) cardElement.innerHTML=''; }
+            else { selectedStar = null; cardElement?.classList.remove('visible'); if (cardElement) cardElement.innerHTML = ''; }
         }
         if (state.error || !state.role) closePlanetarium();
         render();
@@ -579,17 +579,17 @@
         const e = ns.escapeText;
         ns.openModal(`<div class="cloud-login"><header class="modal-header"><h2 class="modal-title">${e(cloudText.title)}</h2><button class="close-btn" onclick="window.B612.closeModal()">✕</button></header><p>${e(cloudText.intro)}</p>
         <form id="cloud-login-form" class="add-star-form"><div class="cloud-roles"><label><input type="radio" name="role" value="principe" required><span>♛<br>${e(cloudText.principe)}</span></label><label><input type="radio" name="role" value="volpe" required><span>✦<br>${e(cloudText.volpe)}</span></label></div>
-        <div class="add-star-field"><label for="cloud-password">${e(cloudText.password)}</label><input id="cloud-password" name="password" type="password" autocomplete="current-password" required></div><p id="cloud-login-error" role="alert"></p><button class="btn-primary" type="submit">${e(cloudText.enter)}</button></form></div>`,true);
-        const form=document.getElementById('cloud-login-form');
-        form.onsubmit=async event=>{
-            event.preventDefault(); const data=new FormData(form), button=form.querySelector('button'); button.disabled=true;
+        <div class="add-star-field"><label for="cloud-password">${e(cloudText.password)}</label><input id="cloud-password" name="password" type="password" autocomplete="current-password" required></div><p id="cloud-login-error" role="alert"></p><button class="btn-primary" type="submit">${e(cloudText.enter)}</button></form></div>`, true);
+        const form = document.getElementById('cloud-login-form');
+        form.onsubmit = async event => {
+            event.preventDefault(); const data = new FormData(form), button = form.querySelector('button'); button.disabled = true;
             try {
-                await cloud.login(data.get('role'),data.get('password'));
+                await cloud.login(data.get('role'), data.get('password'));
                 form.reset();
                 if (!form.isConnected || !document.getElementById('modal-overlay').classList.contains('open')) return;
                 await cloud.start(updateCloud); ns.closeModal(); enterSky();
-            } catch { if(form.isConnected) document.getElementById('cloud-login-error').textContent=cloudText.loginError; }
-            finally { button.disabled=false; }
+            } catch { if (form.isConnected) document.getElementById('cloud-login-error').textContent = cloudText.loginError; }
+            finally { button.disabled = false; }
         };
     }
 
@@ -836,7 +836,7 @@
                 submit.disabled = true; message.textContent = cloudText.saving;
                 let saved;
                 try { saved = await cloud.addStar(newStar); }
-                catch { message.textContent = cloudText.saveError; submit.disabled=false; return; }
+                catch { message.textContent = cloudText.saveError; submit.disabled = false; return; }
                 if (!form.isConnected || !document.getElementById('modal-overlay').classList.contains('open')) return;
 
                 if (typeof ns.playChime === "function") {
