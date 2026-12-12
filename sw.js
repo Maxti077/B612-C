@@ -1,10 +1,10 @@
 // Incrementare VERSION quando si pubblica una nuova versione del sito.
-const VERSION = '3';
+const VERSION = '4';
 const ROOT = new URL(self.registration.scope);
 const PREFIX = `b612-pwa:${ROOT.pathname}:`;
 const CACHE = PREFIX + VERSION;
 const url = path => new URL(path, ROOT).href;
-const staticFiles = ['manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable.png', 'icons/apple-touch-icon.png'];
+const staticFiles = ['manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable.png', 'icons/apple-touch-icon.png', 'assets/wonder-hat.png'];
 const files = ['texts', 'config', 'core', 'minigames', 'planetarium', 'app', 'database', 'achievements'];
 function isAppScript(u) {
   return u.origin === ROOT.origin && files.some(name => u.pathname === new URL(`js/${name}.js`, ROOT).pathname);
