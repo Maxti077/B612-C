@@ -29,11 +29,18 @@ window.B612 = window.B612 || {};
     };
 
     ns.resetState = function () {
-        // Conserva i ricordi locali ancora da migrare.
+
+        // Ripristina i progressi dei minigiochi.
         ns.state.fragments = [null, null, null];
         ns.state.unlocked = false;
-        localStorage.removeItem("b612_wonders_v1");
+
+        // Salva i progressi azzerati.
         ns.saveState();
+
+        // Cancella tutti gli achievement.
+        localStorage.removeItem("b612_wonders_v1");
+
+        // Ricarica l'applicazione.
         location.reload();
     };
 
