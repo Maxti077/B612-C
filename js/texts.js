@@ -201,6 +201,87 @@ window.B612.TEXTS = {
         ],
         "signature": "Firma Placeholder"
     },
+    // Meraviglie e indizi
+    "wonders": {
+        "title": "Le piccole meraviglie",
+        "eyebrow": "I segreti dell’asteroide",
+        "intro": "Anche il più piccolo dei mondi custodisce meraviglie per chi sa osservare.",
+        "progress": "{count} / {total} meraviglie scoperte",
+        "locked": "???",
+        "unlocked": "Meraviglia scoperta",
+        "close": "Chiudi",
+        "continue": "Continua a esplorare",
+        "catchStar": "Esprimi un desiderio",
+        "completeTitle": "Custode dell’asteroide",
+        "completeText": "Hai imparato a conoscere ogni piccolo angolo di questo mondo. Anche le cose più semplici possono diventare straordinarie, quando impariamo a guardarle insieme.",
+        "hatTitle": "Che cosa vedi?",
+        "hatIntro": "A prima vista sembra un cappello...",
+        "hatReveal": "Guarda meglio",
+        "hatResult": "Non era affatto un cappello. Era un boa che aveva inghiottito un elefante!",
+        "foxTalk": [
+            "Se vuoi un amico, bisogna avere un po’ di pazienza.",
+            "I piccoli gesti fanno crescere i legami.",
+            "Che bello ritrovarti su questo piccolo pianeta.",
+            "Ormai riconoscerei i tuoi passi tra mille altri.",
+            "Mi hai addomesticata."
+        ],
+        "chairTalk": "Ancora un piccolo passo, e il sole tramonta di nuovo.",
+        "chairEnd": "Su un pianeta così piccolo basta spostare una sedia per ritrovare il tramonto.",
+        "roseTalk": "È il tempo che dedichiamo a un fiore a renderlo speciale.",
+        "baobabTalk": "Un germoglio in meno. Anche le piccole cure contano.",
+        "volcanoTalk": "Un vulcano pulito, un pensiero in meno.",
+        "wishTalk": "Un desiderio custodito tra le stelle.",
+        "objects": {
+            "rose": "La rosa",
+            "hat": "Il cappello",
+            "fox": "La volpe",
+            "chair": "La sedia",
+            "baobab": "Un germoglio",
+            "volcano": "Un vulcano"
+        },
+        "items": {
+            "rose": {
+                "name": "Una rosa unica al mondo",
+                "hint": "Anche il più piccolo dei fiori ha bisogno di qualcuno che si prenda cura di lui.",
+                "description": "Hai dedicato un momento alla rosa sotto la sua campana di vetro."
+            },
+            "baobab": {
+                "name": "Un piccolo gesto di cura",
+                "hint": "Tre piccoli germogli si nascondono lungo i bordi del mondo.",
+                "description": "Hai sradicato tutti e tre i baobab."
+            },
+            "hat": {
+                "name": "Non era un cappello",
+                "hint": "Gli adulti vedono soltanto ciò che conoscono. Tu riesci a vedere oltre?",
+                "description": "Hai scoperto il segreto del boa."
+            },
+            "fox": {
+                "name": "Mi hai addomesticata",
+                "hint": "Per creare un legame occorre un po’ di pazienza. Torna a trovare chi ti accompagna.",
+                "description": "Hai conquistato la fiducia della volpe."
+            },
+            "volcano": {
+                "name": "Un mondo ben custodito",
+                "hint": "Anche ciò che sembra spento merita qualche attenzione.",
+                "description": "Hai pulito tutti e tre i vulcani, anche quello spento."
+            },
+            "chair": {
+                "name": "Ancora un tramonto",
+                "hint": "Su un mondo così piccolo basta spostare una sedia. Fallo tre volte.",
+                "description": "Hai seguito il sole lungo la superficie dell’asteroide."
+            },
+            "wish": {
+                "name": "Un desiderio tra le stelle",
+                "hint": "Nel firmamento, non tutte le stelle restano ferme. Cogli l’attimo!",
+                "description": "Hai catturato una stella cadente."
+            },
+            "prince": {
+                "name": "Il Piccolo Principe",
+                "hint": "Ogni piccola meraviglia è un passo verso un mondo che conosci davvero.",
+                "description": "Hai scoperto tutte le meraviglie di B-612."
+            }
+        }
+    },
     // Testi statici dell’interfaccia
     "interface": {
         "pageTitle": "Asteroide B-612",

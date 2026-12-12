@@ -2441,6 +2441,45 @@
             cursor: default;
         }
         .settings-install-zone [hidden] { display: none !important; }
+            /* LE PICCOLE MERAVIGLIE */
+        #btn-wonders { position:relative; width:38px; padding:0; flex-shrink:0; }
+        #wonders-count { position:absolute; right:-4px; top:-5px; background:#eac16e; color:#151321; font-size:9px; border-radius:10px; padding:2px 4px; line-height:1; }
+        .wonder-object { cursor:pointer; touch-action:manipulation; outline:none; }
+        .wonder-object:focus-visible { filter:drop-shadow(0 0 5px #fff0bc); }
+        .wonder-sunset { pointer-events:none; animation:wonderSunset 1.5s ease both; }
+        @keyframes wonderSunset { 0% { opacity:0; transform:translateY(-13px); } 25% { opacity:1; } 80% { opacity:.9; } 100% { opacity:0; transform:translateY(12px); } }
+        .wonder-object.wonder-pulse { animation:wonderPulse .65s ease; }
+        @keyframes wonderPulse { 50% { filter:brightness(1.65) drop-shadow(0 0 5px #f3c669); } }
+        .wonder-object.wonder-removed { opacity:0; pointer-events:none; transition:opacity .4s ease; }
+        .wonder-object.wonder-clean { filter:brightness(1.18); }
+        .wonders-modal { display:flex; flex-direction:column; gap:15px; }
+        .wonders-intro { text-align:center; color:var(--text-muted); font-size:.82rem; line-height:1.55; }
+        .wonders-intro strong { display:block; font-family:var(--font-serif); color:var(--gold); font-size:1.4rem; margin:9px 0; }
+        .wonders-eyebrow { color:var(--gold); letter-spacing:.13em; text-transform:uppercase; font-size:.64rem; }
+        .wonders-track { height:5px; background:#29334d; border-radius:10px; overflow:hidden; margin-top:10px; }
+        .wonders-track span { display:block; height:100%; background:linear-gradient(90deg,#9d773e,#ffe5a0); border-radius:10px; }
+        .wonder-entry { display:flex; align-items:center; gap:12px; padding:12px; border:1px solid #30394e; border-radius:13px; background:#10172b; }
+        .wonder-entry.found { border-color:#79643c; background:#252536; }
+        .wonder-icon { flex-shrink:0; display:grid; place-items:center; width:42px; height:42px; background:#1c2438; border-radius:10px; color:#8994ac; font-size:1.35rem; }
+        .found .wonder-icon { color:var(--gold); background:#40392e; }
+        .wonder-entry h3 { margin:0 0 5px; font-size:.85rem; color:#aab4ca; }
+        .wonder-entry.found h3 { color:var(--gold); }
+        .wonder-entry p { margin:0; font-size:.74rem; color:var(--text-muted); line-height:1.45; }
+        .wonder-reward { border:1px solid var(--gold-dim); border-radius:14px; padding:15px; text-align:center; color:var(--gold); background:radial-gradient(ellipse at top,#373045,#10172b); }
+        .wonder-reward p { font-size:.8rem; line-height:1.6; color:var(--text-muted); }
+        #wonder-toast { position:fixed; z-index:100; top:max(10px,env(safe-area-inset-top)); left:50%; transform:translateX(-50%); width:min(94vw,420px); display:flex; gap:12px; align-items:center; padding:13px; border:1px solid var(--gold); border-radius:15px; background:#172039; box-shadow:0 8px 40px #0008,0 0 22px #f3c66933; pointer-events:none; animation:wonderToast .35s ease both; }
+        #wonder-toast strong { display:block; color:var(--gold); font-family:var(--font-serif); font-size:.91rem; margin:3px 0; }
+        #wonder-toast small { color:var(--text-muted); font-size:.67rem; }
+        @keyframes wonderToast { from { opacity:0; transform:translate(-50%,-12px); } to { opacity:1; transform:translate(-50%,0); } }
+        .wonder-hat-art { width:100%; max-height:180px; background:#f3e7d0; border-radius:12px; }
+        #wonder-shooting-star { position:absolute; z-index:4; left:0; top:35%; width:78px; height:60px; padding:0; border:0; background:none; cursor:pointer; touch-action:manipulation; filter:drop-shadow(0 0 7px #ffe4a0); }
+        #wonder-shooting-star[hidden] { display:none !important; }
+        #wonder-shooting-star.flying { animation:wonderFlight 5s linear both; }
+        @keyframes wonderFlight { from { transform:translate(-85px,-30px); } to { transform:translate(calc(100vw + 10px),min(24vh,140px)); } }
+        #btn-sky-wonders { flex-shrink:0; padding:0 9px; }
+        @media(max-width:390px) { .top-hud { gap:4px; } .hud-actions { gap:5px; } .event-badge { padding:6px 9px; } .event-badge h1 { font-size:.72rem; } }
+        @media(prefers-reduced-motion:reduce) { .wonder-object.wonder-pulse,#wonder-toast { animation:none; } #wonder-shooting-star.flying { animation-duration:9s; } }
+
     </style>
 </head>
 
@@ -2459,6 +2498,10 @@
                 <h1 data-text="interface.heading"></h1>
             </div>
             <div class="hud-actions">
+                <button class="icon-btn" id="btn-wonders" type="button" data-text-aria="wonders.title">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5C8 2 4 3 2 4v15c4-2 7-1 10 1 3-2 6-3 10-1V4c-2-1-6-2-10 1v15"/></svg>
+                    <span id="wonders-count" aria-hidden="true"></span>
+                </button>
                 <button class="icon-btn" id="btn-audio" data-text-aria="interface.audio" aria-label="Audio">
                     <svg id="audio-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -2532,19 +2575,22 @@
                     <circle cx="210" cy="225" r="185" fill="url(#planetAtmosphere)" />
                     <circle cx="210" cy="225" r="168" fill="none" stroke="rgba(243,198,105,0.22)" stroke-width="1.2"
                         stroke-dasharray="3 7" />
-                    <g transform="rotate(-32 210 228)">
+                    <g transform="rotate(-32 210 228)" class="wonder-object" data-wonder="volcano-1" tabindex="0" role="button">
+                        <rect x="187" y="56" width="46" height="71" fill="transparent"/>
                         <path d="M 192 126 L 204 96 L 216 96 L 228 126 Z" fill="#825a34" />
                         <ellipse cx="210" cy="96" rx="6" ry="2" fill="#3a2312" />
                         <path d="M 210 92 Q 204 82 212 74 Q 218 66 208 58" fill="none" stroke="rgba(255,255,255,0.45)"
                             stroke-width="2" stroke-linecap="round" />
                     </g>
-                    <g transform="rotate(-52 210 228)">
+                    <g transform="rotate(-52 210 228)" class="wonder-object" data-wonder="volcano-2" tabindex="0" role="button">
+                        <rect x="187" y="78" width="46" height="49" fill="transparent"/>
                         <path d="M 195 126 L 205 102 L 215 102 L 225 126 Z" fill="#734e2c" />
                         <ellipse cx="210" cy="102" rx="5" ry="1.8" fill="#3a2312" />
                         <path d="M 210 98 Q 215 89 208 82" fill="none" stroke="rgba(255,255,255,0.35)"
                             stroke-width="1.8" stroke-linecap="round" />
                     </g>
-                    <g transform="rotate(42 210 228)">
+                    <g transform="rotate(42 210 228)" class="wonder-object" data-wonder="volcano-3" tabindex="0" role="button">
+                        <rect x="187" y="92" width="46" height="35" fill="transparent"/>
                         <path d="M 194 126 L 205 104 L 215 104 L 226 126 Z" fill="#7a5430" />
                         <ellipse cx="210" cy="104" rx="5" ry="1.6" fill="#4a311a" />
                     </g>
@@ -2558,23 +2604,29 @@
                         <polygon points="226,113 228,109 228,114" fill="#e87a3e" />
                         <path d="M 229 122 Q 235 119 233 124 Z" fill="#fff7ed" />
                     </g>
-                    <g transform="rotate(-17 210 228)">
-                        <line x1="206" y1="112" x2="206" y2="125" stroke="#f3c669" stroke-width="1.8" />
-                        <line x1="206" y1="119" x2="213" y2="119" stroke="#f3c669" stroke-width="1.8" />
-                        <line x1="213" y1="119" x2="213" y2="125" stroke="#f3c669" stroke-width="1.8" />
+                    <g transform="rotate(-17 210 228)" class="wonder-object" data-wonder="chair" tabindex="0" role="button">
+                        <rect x="191" y="97" width="36" height="32" fill="transparent"/>
+                        <path d="M203 124V104H213V116M203 112H213M203 116H218V124M203 116H218" stroke="#f3c669" stroke-width="2.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
                     </g>
-                    <g transform="rotate(148 210 228)">
+                    <g transform="rotate(148 210 228)" class="wonder-object" data-wonder="baobab-1" tabindex="0" role="button">
+                        <rect x="190" y="96" width="40" height="30" fill="transparent"/>
                         <path d="M 210 125 L 210 112 M 210 118 L 204 113 M 210 116 L 216 111" stroke="#5d8a47"
                             stroke-width="2" stroke-linecap="round" />
                         <circle cx="204" cy="112" r="3" fill="#6fa355" />
                         <circle cx="216" cy="110" r="3.2" fill="#6fa355" />
                         <circle cx="210" cy="110" r="3.5" fill="#7cb55e" />
                     </g>
-                    <g transform="rotate(-140 210 228)">
+                    <g transform="rotate(-140 210 228)" class="wonder-object" data-wonder="baobab-2" tabindex="0" role="button">
+                        <rect x="190" y="96" width="40" height="30" fill="transparent"/>
                         <path d="M 210 125 L 210 115 M 210 119 L 205 115" stroke="#5d8a47" stroke-width="1.8"
                             stroke-linecap="round" />
                         <circle cx="205" cy="114" r="2.6" fill="#6fa355" />
                         <circle cx="211" cy="113" r="2.8" fill="#7cb55e" />
+                    </g>
+                    <g transform="rotate(110 210 228)" class="wonder-object" data-wonder="baobab-3" tabindex="0" role="button">
+                        <rect x="190" y="96" width="40" height="30" fill="transparent"/>
+                        <path d="M210 125V109 M210 117Q202 108 199 111 M210 115Q218 104 221 109" stroke="#5d8a47" stroke-width="2" fill="none" stroke-linecap="round"/>
+                        <ellipse cx="201" cy="110" rx="4" ry="2.5" fill="#7cb55e"/><ellipse cx="219" cy="108" rx="4" ry="2.5" fill="#6fa355"/>
                     </g>
                     <circle cx="210" cy="228" r="104" fill="url(#planetSurface)" />
                     <ellipse cx="172" cy="204" rx="17" ry="10" fill="rgba(74, 50, 26, 0.26)"
@@ -2586,7 +2638,8 @@
                     <circle cx="152" cy="248" r="6" fill="rgba(74, 50, 26, 0.2)" />
                     <path d="M 192 125 Q 210 121 228 125" stroke="#5a8746" stroke-width="3" fill="none"
                         stroke-linecap="round" />
-                    <circle cx="210" cy="96" r="46" fill="url(#roseAura)" />
+                    <circle cx="210" cy="96" r="46" fill="url(#roseAura)" pointer-events="none" />
+                    <g class="wonder-object" data-wonder="rose" tabindex="0" role="button">
                     <path d="M 210 123 Q 207 106 210 92" stroke="#4ea864" stroke-width="2.6" fill="none"
                         stroke-linecap="round" />
                     <path d="M 210 110 Q 199 106 202 100 Q 208 102 210 110" fill="#4ea864" />
@@ -2600,6 +2653,11 @@
                         stroke-width="1.4" stroke-linecap="round" />
                     <circle cx="210" cy="64" r="3" fill="rgba(255,255,255,0.8)" />
                     <rect x="183" y="122" width="54" height="4.5" rx="2.2" fill="#7d5530" />
+                    </g>
+                    <g class="wonder-object" data-wonder="hat" tabindex="0" role="button" transform="translate(153 288) rotate(-12)">
+                        <rect x="-9" y="-15" width="49" height="33" fill="transparent"/>
+                        <path d="M0 5Q8 2 13 -7Q21 -14 28 -3Q32 3 39 5Q19 11 0 5Z" fill="#806044" stroke="#674528" stroke-width="1.2"/>
+                    </g>
                 </svg>
 
                 <button class="quest-node node-1" data-quest="0">
@@ -2664,7 +2722,7 @@
             </div>
 
             <div class="dialogue-box">
-                <svg class="fox-avatar" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <svg class="fox-avatar wonder-object" data-wonder="fox" role="button" tabindex="0" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
                     <polygon points="22,42 30,12 46,34" fill="#e87a3e" />
                     <polygon points="78,42 70,12 54,34" fill="#e87a3e" />
                     <polygon points="27,38 31,20 41,34" fill="#ffd6ba" />
@@ -2687,6 +2745,7 @@
     <!-- SCHERMATA 2: PLANETARIO 3D IN PRIMA PERSONA -->
     <section id="planetarium-screen" aria-hidden="true">
         <canvas id="planetarium-canvas"></canvas>
+        <button id="wonder-shooting-star" type="button" data-text-aria="wonders.catchStar" hidden><svg viewBox="0 0 70 50" width="70" height="50" aria-hidden="true"><defs><linearGradient id="wonder-trail"><stop stop-color="#f3c669" stop-opacity="0"/><stop offset="1" stop-color="#fff5cf"/></linearGradient></defs><path d="M4 5L49 28" stroke="url(#wonder-trail)" stroke-width="2.5" stroke-linecap="round"/><path d="M49 18L52 25L59 28L52 31L49 38L46 31L39 28L46 25Z" fill="#fff5cf"/></svg></button>
         <div class="planetarium-overlay">
             <div>
                 <header class="planetarium-hud-top">
@@ -2703,6 +2762,7 @@
                 </header>
                 <div style="display:flex; justify-content:center;">
                     <div class="rotate-hint" data-text="interface.rotateHint"></div>
+                    <button class="icon-btn" id="btn-sky-wonders" type="button" data-text-aria="wonders.title"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 5C8 2 4 3 2 4v15c4-2 7-1 10 1 3-2 6-3 10-1V4c-2-1-6-2-10 1v15"/></svg></button>
                     <button class="icon-btn" id="cloud-logout" data-text="cloud.logout"></button>
                 </div>
             </div>
@@ -2820,12 +2880,13 @@
     </script>
 
     <!-- CARICAMENTO MODULI IN SEQUENZA -->
-    <script src="js/texts.js?v=3"></script>
+    <script src="js/texts.js?v=4"></script>
     <script src="js/config.js?v=3"></script>
     <script src="js/core.js?v=3"></script>
     <script src="js/minigames.js?v=3"></script>
     <script src="js/planetarium.js?v=4"></script>
     <script src="js/app.js?v=3"></script>
+    <script src="js/achievements.js?v=1"></script>
 </body>
 
 </html>
