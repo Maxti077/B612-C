@@ -1,5 +1,5 @@
 // Incrementare VERSION quando si pubblica una nuova versione del sito.
-const VERSION = '1';
+const VERSION = '2';
 const ROOT = new URL(self.registration.scope);
 const PREFIX = `b612-pwa:${ROOT.pathname}:`;
 const CACHE = PREFIX + VERSION;

@@ -70,10 +70,22 @@
     }
 
     let cloud = null;
-    let cloudState = { stars: [], connected: false, synced: false };
+    let cloudState = {stars: [], connected: false, synced: false};
     let entering = false;
     const cloudText = ns.TEXTS.cloud;
-    const loadCloud = () => import('./database.js?v=2');
+    const deletionText = {
+        button: "Elimina stella",
+        title: "Spegnere questa stella?",
+        warning: "Il ricordo verrà eliminato definitivamente dal firmamento di entrambi.",
+        cancel: "Annulla",
+        confirm: "Elimina definitivamente",
+        pending: "Eliminazione in corso…",
+        success: "La stella è stata eliminata.",
+        error: "Non è stato possibile confermare l'eliminazione. Controlla la connessione.",
+        ...ns.TEXTS.cloud.deleteStar
+    };
+    let deletingStar = false;
+    const loadCloud = () => import('./database.js?v=3');
     function getStars() { return cloudState.stars; }
     function updateCloud(state) {
         cloudState = state;
@@ -83,7 +95,7 @@
         if (selectedStar) {
             const updated = state.stars.find(star => star.id === selectedStar.id);
             if (updated) selectStar(updated);
-            else { selectedStar = null; cardElement?.classList.remove('visible'); if (cardElement) cardElement.innerHTML = ''; }
+            else { selectedStar = null; cardElement?.classList.remove('visible'); if(cardElement) cardElement.innerHTML=''; }
         }
         if (state.error || !state.role) closePlanetarium();
         render();
@@ -430,9 +442,15 @@
                         ${escapeHTML(star.desc || "")}
                     </p>
                     ${star.authorUid && cloud?.author(star.authorUid) ? `<p class="cloud-author">${escapeHTML(cloud.author(star.authorUid) === "principe" ? cloudText.authorPrincipe : cloudText.authorVolpe)}</p>` : ""}
+                    <button type="button" class="settings-reset-btn" id="delete-selected-star"
+                        style="margin-top:12px;padding:8px 12px;width:auto;align-self:flex-end;font-size:.75rem;"
+                        ${!cloudState.connected || !cloudState.synced || deletingStar ? 'disabled' : ''}>
+                        ${escapeHTML(deletionText.button)}
+                    </button>
                 </div>
             `;
 
+            cardElement.querySelector('#delete-selected-star')?.addEventListener('click', () => openDeleteStarModal(star.id));
             cardElement.classList.add("visible");
         }
 
@@ -443,6 +461,63 @@
         }
 
         render();
+    }
+
+    function openDeleteStarModal(id) {
+        const star = getStars().find(item => item.id === id);
+        if (!star || !cloudState.connected || !cloudState.synced || deletingStar) return;
+        const e = escapeHTML;
+        ns.openModal(`
+            <div class="settings-modal" id="delete-star-modal">
+                <header class="modal-header">
+                    <h2 class="modal-title">${e(deletionText.title)}</h2>
+                    <button type="button" class="close-btn" id="delete-star-close" aria-label="${e(deletionText.cancel)}">✕</button>
+                </header>
+                <div class="settings-danger-zone">
+                    <h3>${e(getStarName(star))}</h3>
+                    <p>${e(star.dateLabel || '')}</p>
+                    <p>${e(deletionText.warning)}</p>
+                </div>
+                <p id="delete-star-status" role="status" style="font-size:.82rem;color:var(--text-muted);margin:0"></p>
+                <div class="settings-confirm-actions">
+                    <button type="button" class="btn-secondary" id="delete-star-cancel">${e(deletionText.cancel)}</button>
+                    <button type="button" class="settings-reset-btn" id="delete-star-confirm">${e(deletionText.confirm)}</button>
+                </div>
+            </div>`, true);
+        const modal = document.getElementById('delete-star-modal');
+        const confirm = modal.querySelector('#delete-star-confirm');
+        const cancel = modal.querySelector('#delete-star-cancel');
+        const close = modal.querySelector('#delete-star-close');
+        const message = modal.querySelector('#delete-star-status');
+        const isOpen = () => modal.isConnected && document.getElementById('modal-overlay').classList.contains('open');
+        cancel.onclick = close.onclick = () => ns.closeModal();
+        confirm.onclick = async () => {
+            if (deletingStar) return;
+            if (!cloudState.connected || !cloudState.synced) { message.textContent = deletionText.error; return; }
+            deletingStar = true;
+            confirm.disabled = cancel.disabled = close.disabled = true;
+            message.textContent = deletionText.pending;
+            try {
+                await cloud.deleteStar(id);
+                if (selectedStar?.id === id) {
+                    selectedStar = null;
+                    if (cardElement) { cardElement.innerHTML = ''; cardElement.classList.remove('visible'); }
+                    render();
+                }
+                if (isOpen()) {
+                    message.textContent = deletionText.success;
+                    confirm.hidden = true;
+                    cancel.textContent = deletionText.cancel;
+                }
+            } catch (error) {
+                console.error('[B612] deleteStar:', error);
+                if (isOpen()) message.textContent = deletionText.error;
+            } finally {
+                deletingStar = false;
+                confirm.disabled = cancel.disabled = close.disabled = false;
+                if (selectedStar) selectStar(selectedStar);
+            }
+        };
     }
 
     function findStarAt(x, y) {
@@ -579,17 +654,17 @@
         const e = ns.escapeText;
         ns.openModal(`<div class="cloud-login"><header class="modal-header"><h2 class="modal-title">${e(cloudText.title)}</h2><button class="close-btn" onclick="window.B612.closeModal()">✕</button></header><p>${e(cloudText.intro)}</p>
         <form id="cloud-login-form" class="add-star-form"><div class="cloud-roles"><label><input type="radio" name="role" value="principe" required><span>♛<br>${e(cloudText.principe)}</span></label><label><input type="radio" name="role" value="volpe" required><span>✦<br>${e(cloudText.volpe)}</span></label></div>
-        <div class="add-star-field"><label for="cloud-password">${e(cloudText.password)}</label><input id="cloud-password" name="password" type="password" autocomplete="current-password" required></div><p id="cloud-login-error" role="alert"></p><button class="btn-primary" type="submit">${e(cloudText.enter)}</button></form></div>`, true);
-        const form = document.getElementById('cloud-login-form');
-        form.onsubmit = async event => {
-            event.preventDefault(); const data = new FormData(form), button = form.querySelector('button'); button.disabled = true;
+        <div class="add-star-field"><label for="cloud-password">${e(cloudText.password)}</label><input id="cloud-password" name="password" type="password" autocomplete="current-password" required></div><p id="cloud-login-error" role="alert"></p><button class="btn-primary" type="submit">${e(cloudText.enter)}</button></form></div>`,true);
+        const form=document.getElementById('cloud-login-form');
+        form.onsubmit=async event=>{
+            event.preventDefault(); const data=new FormData(form), button=form.querySelector('button'); button.disabled=true;
             try {
-                await cloud.login(data.get('role'), data.get('password'));
+                await cloud.login(data.get('role'),data.get('password'));
                 form.reset();
                 if (!form.isConnected || !document.getElementById('modal-overlay').classList.contains('open')) return;
                 await cloud.start(updateCloud); ns.closeModal(); enterSky();
-            } catch { if (form.isConnected) document.getElementById('cloud-login-error').textContent = cloudText.loginError; }
-            finally { button.disabled = false; }
+            } catch { if(form.isConnected) document.getElementById('cloud-login-error').textContent=cloudText.loginError; }
+            finally { button.disabled=false; }
         };
     }
 
@@ -836,7 +911,7 @@
                 submit.disabled = true; message.textContent = cloudText.saving;
                 let saved;
                 try { saved = await cloud.addStar(newStar); }
-                catch { message.textContent = cloudText.saveError; submit.disabled = false; return; }
+                catch { message.textContent = cloudText.saveError; submit.disabled=false; return; }
                 if (!form.isConnected || !document.getElementById('modal-overlay').classList.contains('open')) return;
 
                 if (typeof ns.playChime === "function") {
