@@ -17,8 +17,10 @@ window.B612 = window.B612 || {};
     const defaultsById = new Map(ns.CONFIG.defaultStars.map(star => [star.id, star]));
     ns.state.customStars = ns.state.customStars.map(star => {
         const initial = defaultsById.get(star.id);
-        return initial ? { ...star, rawDate: initial.rawDate, dateLabel: initial.dateLabel,
-            title: initial.title, desc: initial.desc } : star;
+        return initial ? {
+            ...star, rawDate: initial.rawDate, dateLabel: initial.dateLabel,
+            title: initial.title, desc: initial.desc
+        } : star;
     });
 
     ns.saveState = function () {
@@ -31,6 +33,7 @@ window.B612 = window.B612 || {};
         ns.state.fragments = [null, null, null];
         ns.state.unlocked = false;
         ns.saveState();
+        localStorage.removeItem("b612_wonders_v1");
         location.reload();
     };
 
