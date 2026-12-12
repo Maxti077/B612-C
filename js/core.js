@@ -32,8 +32,8 @@ window.B612 = window.B612 || {};
         // Conserva i ricordi locali ancora da migrare.
         ns.state.fragments = [null, null, null];
         ns.state.unlocked = false;
-        ns.saveState();
         localStorage.removeItem("b612_wonders_v1");
+        ns.saveState();
         location.reload();
     };
 
