@@ -179,7 +179,17 @@ window.B612.TEXTS = {
         "saving": "Sto accendendo la stella…",
         "logout": "Esci dall’account",
         "authorPrincipe": "Accesa dal Piccolo Principe",
-        "authorVolpe": "Accesa dalla Volpe"
+        "authorVolpe": "Accesa dalla Volpe",
+        "deleteStar": {
+            "button": "Elimina stella",
+            "title": "Spegnere questa stella?",
+            "warning": "Il ricordo verrà eliminato definitivamente dal firmamento di entrambi.",
+            "cancel": "Annulla",
+            "confirm": "Elimina definitivamente",
+            "pending": "Eliminazione in corso…",
+            "success": "La stella è stata eliminata.",
+            "error": "Non è stato possibile confermare l'eliminazione. Controlla la connessione."
+        }
     },
     // Lettera finale
     "finalLetter": {
